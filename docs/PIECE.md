@@ -17,7 +17,7 @@ Mesures prises au mètre ruban, en centimètres.
 | fenêtre 1 — hauteur|         139    |
 | fenêtre 2 — largeur|         70    |
 | fenêtre 2 — hauteur|         50    |
-| Escalier tournant — hauteur| 320   |
+| poutre centrale — hauteur| 320   |
 
 
 ## Les photos
