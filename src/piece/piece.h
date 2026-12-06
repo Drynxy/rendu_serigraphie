@@ -1,10 +1,6 @@
 #ifndef PIECE_H
 #define PIECE_H
 
-// Construction de la pièce vide (salon sous-sol) aux cotes de docs/PIECE.md.
-// Échelle 1 : 1 mètre dans la scène = 1 mètre dans la vraie pièce.
-// Pas de meubles (ils viennent en semaine 2).
-
 namespace nk {
 
 // Cotes de la pièce (mesures réelles en mètres, issues de docs/PIECE.md)
@@ -20,9 +16,9 @@ struct PieceCotes {
     static constexpr float fenetre2_hauteur_m = 0.50f; // 50 cm
 };
 
-// Dessine la pièce vide complète : sol, murs, plafond, porte, fenêtres.
+
 void draw_piece_vide();
 
-} // namespace nk
+}
 
-#endif // PIECE_H
+#endif
