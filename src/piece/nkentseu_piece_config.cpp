@@ -1,6 +1,4 @@
-// Configuration Nkentseu pour la pièce virtuelle : salon_sous_sol
-// Généré par le plugin Nkentseu (plugin nkentseu v1.0.0)
-// Source : https://github.com/Rihen-Universe/Nkentseu — lecture seule
+
 
 // Modules moteur nécessaires :
 //   - NkWindow    : création de la fenêtre d'affichage
