@@ -113,5 +113,3 @@ Copier le travail d'une autre équipe, ou lui prêter le tien.
 Faire écrire ton travail par une autre personne ou par un outil sans le dire. Tout ce que l'équipe n'a pas fait elle-même (code, image, son, texte, y compris ce qu'un outil a produit) est déclaré dans CREDITS.md, avec sa source. Ce qui est déclaré n'est pas une faute ; la note porte sur ce que l'équipe a fait elle-même.
 Inventer ou emprunter une mesure, une capture ou un résultat.
 Les règles sont celles des exercices de la plateforme. Une première copie vaut un avertissement, avec ses preuves ; une copie établie vaut la même décision à l'équipe qui prend et à celle qui prête. Une mesure, une capture ou une sortie inventée, ou prise chez une autre équipe, vaut zéro au rendu concerné, dès la première fois. Au troisième avertissement, les rendus qui en portent un valent zéro.
-
-Un doute sur ce qui est permis ? Pose la question au formateur avant : une question ne coûte rien.
