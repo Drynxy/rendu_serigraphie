@@ -3,7 +3,7 @@
 
 namespace nk {
 
-// Cotes de la pièce (mesures réelles en mètres, issues de docs/PIECE.md)
+// Cotes de la pièce (mesures réelles en mètres
 struct PieceCotes {
     static constexpr float sol_longueur_m  = 5.00f;  // 500 cm
     static constexpr float sol_largeur_m   = 4.00f;  // 400 cm
