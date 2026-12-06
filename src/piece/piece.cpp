@@ -21,8 +21,7 @@ static void draw_quad(
     renderer.draw_line(d, a, color, 2.0f);
 }
 
-// Dessine un rectangle "découpé" (mur avec porte ou fenêtre) en traçant le contour
-// du mur et le contour de l'ouverture.
+
 static void draw_wall_with_opening(
     const NkMath::Vec3& origin,   // coin bas-gauche du mur
     float width,                  // largeur totale du mur
@@ -63,9 +62,9 @@ void draw_piece_vide() {
     const NkMath::Color plafond_color(0.90f, 0.90f, 0.88f, 1.0f);  // blanc cassé plafond
     const NkMath::Color opening_color(0.20f, 0.30f, 0.50f, 1.0f);  // bleu pour porte/fenêtres (ouvertures)
 
-    // ================================================================
+
     // SOL (à y = 0)
-    // ================================================================
+
     draw_quad(
         NkMath::Vec3(0.0f, 0.0f, 0.0f),
         NkMath::Vec3(L, 0.0f, 0.0f),
@@ -74,9 +73,8 @@ void draw_piece_vide() {
         sol_color
     );
 
-    // ================================================================
     // PLAFOND (à y = H)
-    // ================================================================
+
     draw_quad(
         NkMath::Vec3(0.0f, H, 0.0f),
         NkMath::Vec3(L, H, 0.0f),
@@ -84,10 +82,8 @@ void draw_piece_vide() {
         NkMath::Vec3(0.0f, H, W),
         plafond_color
     );
-
-    // ================================================================
+    
     // MURS (4 murs verticaux)
-    // ================================================================
 
     // Mur avant (z = 0, de x=0 à x=L) — contient la porte
     draw_wall_with_opening(
@@ -134,10 +130,8 @@ void draw_piece_vide() {
         opening_color
     );
 
-    // ================================================================
-    // MÈTRE VIRTUEL (règle d'un mètre pour vérification)
-    // Posé au sol le long du mur avant, près du coin gauche
-    // ================================================================
+
+    // MÈTRE VIRTUEL
     Meter::draw(0.25f, 0.02f, 0.25f);
 
     // Vérification automatique des cotes (affichée en console)
@@ -169,4 +163,4 @@ void draw_piece_vide() {
     NkCore::log("=== Fin de vérification ===");
 }
 
-} // namespace nk
+}
