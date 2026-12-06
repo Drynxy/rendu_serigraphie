@@ -1,0 +1,28 @@
+
+
+workspace("salon_sous_sol_workspace") {
+    project("salon_sous_sol") {
+        language = "cpp"
+        standard = "c++20"
+        sources = ["src/piece/**/*.cpp", "src/piece/**/*.h"]
+        output_type = "executable"
+        output_name = "salon_sous_sol_renderer"
+
+        toolchain = "default"
+
+        include_dirs = [
+            "src/piece/include",
+        ]
+
+        defines = [
+            "PIECE_NAME='salon_sous_sol'",
+        ]
+    }
+}
+
+# Exemple d'utilisation via l'API Python Jenga :
+# from Jenga import workspace, project, files
+#
+# with workspace("salon_sous_sol_workspace"):
+#     with project("salon_sous_sol"):
+#         files(["src/piece/**/*.cpp"])

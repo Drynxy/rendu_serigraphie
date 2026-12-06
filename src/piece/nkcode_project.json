@@ -1,0 +1,28 @@
+{
+  "plugin": "nkcode",
+  "version": "1.0.0",
+  "source_repo": "https://github.com/Rihen-Universe/NKCode-Beta",
+  "project": {
+    "name": "salon_sous_sol",
+    "type": "virtual_room_renderer",
+    "languages": [
+      "C++",
+      "Rust"
+    ],
+    "build_system": "Jenga",
+    "engine": "NKentsue"
+  },
+  "ide": {
+    "name": "NKCode",
+    "platform": "Windows x64",
+    "auto_install": [
+      "Python",
+      "Clang"
+    ]
+  },
+  "piece": {
+    "name": "salon sous-sol",
+    "personne_servie": "Olga (petite soeur)",
+    "usage": "visiter avant de venir, apprendre où sont les choses, essayer un réaménagement"
+  }
+}
