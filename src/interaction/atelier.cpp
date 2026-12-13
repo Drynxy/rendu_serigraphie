@@ -1,0 +1,129 @@
+#include "atelier.h"
+
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+
+namespace vr14 {
+namespace {
+const char* const noms[] = {"PREPARATION", "ENCRAGE", "SECHAGE", "CONTROLE"};
+
+int CodePoste(const char* nom) {
+    for (int i = 0; i < NombrePostes; ++i) {
+        if (std::strcmp(nom, noms[i]) == 0) return i;
+    }
+    return -1;
+}
+
+bool PositionValide(Point p) {
+    return p.x >= 0 && p.x <= 5 && p.y >= 0 && p.y <= 3.2f && p.z >= -4 && p.z <= 0;
+}
+
+bool TailleValide(Point p) {
+    return p.x > 0 && p.x <= 2 && p.y > 0 && p.y <= 2 && p.z > 0 && p.z <= 2;
+}
+} // namespace
+
+const char* NomPoste(Poste poste) {
+    return noms[poste];
+}
+
+bool LirePlan(const char* texte, Plan& plan) {
+    Plan lu{};
+    char nomsLus[NombrePostes][32]{};
+    int avance = 0;
+    if (std::sscanf(texte, "VR14-PLAN-1 %31s %31s %31s %31s %f %n",
+                    nomsLus[0], nomsLus[1], nomsLus[2], nomsLus[3], &lu.dureeSechage, &avance) != 5 ||
+        avance == 0 || !(lu.dureeSechage >= 1 && lu.dureeSechage <= 1800)) return false;
+    texte += avance;
+    unsigned vus = 0;
+    for (int i = 0; i < NombrePostes; ++i) {
+        const int code = CodePoste(nomsLus[i]);
+        if (code < 0 || (vus & (1u << code))) return false;
+        vus |= 1u << code;
+        lu.ordre[i] = static_cast<Poste>(code);
+    }
+    if (lu.ordre[NombrePostes - 1] == Sechage) return false;
+    for (auto& objet : lu.objets) {
+        avance = 0;
+        if (std::sscanf(texte, " %31s %f %f %f %f %f %f %n", objet.nom,
+                        &objet.position.x, &objet.position.y, &objet.position.z,
+                        &objet.taille.x, &objet.taille.y, &objet.taille.z, &avance) != 7 ||
+            avance == 0 || !PositionValide(objet.position) || !TailleValide(objet.taille)) return false;
+        texte += avance;
+    }
+    if (*texte || std::strcmp(lu.objets[0].nom, "TEE-SHIRT") != 0) return false;
+    plan = lu;
+    return true;
+}
+
+void Commencer(const Plan& plan, Essai& essai) {
+    essai = {};
+    for (int i = 0; i < NombreObjets; ++i) essai.positions[i] = plan.objets[i].position;
+}
+
+Resultat Deposer(const Plan& plan, Essai& essai, Poste poste) {
+    if (essai.etape == NombrePostes) return Resultat::Termine;
+    if (essai.reste > 0) return Resultat::SechageEnCours;
+    if (plan.ordre[essai.etape] != poste) {
+        if (essai.erreurs < 1000000) ++essai.erreurs;
+        return Resultat::MauvaisOrdre;
+    }
+    if (poste == Sechage) essai.reste = plan.dureeSechage;
+    ++essai.etape;
+    return essai.etape == NombrePostes ? Resultat::Termine : Resultat::Accepte;
+}
+
+bool Avancer(Essai& essai, float dt) {
+    if (!(dt > 0) || !std::isfinite(dt)) return false;
+    if (essai.etape < NombrePostes) essai.secondes += dt;
+    if (essai.reste <= 0) return false;
+    essai.reste -= dt;
+    if (essai.reste > 0) return false;
+    essai.reste = 0;
+    return true;
+}
+
+int EcrireEtat(const Plan& plan, const Essai& essai, char* texte, int capacite) {
+    if (capacite <= 0) return -1;
+    int utilise = std::snprintf(texte, capacite, "VR14-ETAT-1 %d %d %d %d %.9g %d %d %.9g %.9g\n",
+                               plan.ordre[0], plan.ordre[1], plan.ordre[2], plan.ordre[3], plan.dureeSechage,
+                               essai.etape, essai.erreurs, essai.secondes, essai.reste);
+    if (utilise < 0 || utilise >= capacite) return -1;
+    for (int i = 0; i < NombreObjets; ++i) {
+        const auto p = essai.positions[i];
+        const int ecrit = std::snprintf(texte + utilise, capacite - utilise, "%s %.9g %.9g %.9g\n",
+                                        plan.objets[i].nom, p.x, p.y, p.z);
+        if (ecrit < 0 || ecrit >= capacite - utilise) return -1;
+        utilise += ecrit;
+    }
+    return utilise;
+}
+
+bool LireEtat(const Plan& plan, const char* texte, Essai& essai) {
+    Essai lu{};
+    int ordre[NombrePostes]{};
+    float duree = 0;
+    int avance = 0;
+    if (std::sscanf(texte, "VR14-ETAT-1 %2d %2d %2d %2d %f %3d %8d %f %f %n",
+                    &ordre[0], &ordre[1], &ordre[2], &ordre[3], &duree,
+                    &lu.etape, &lu.erreurs, &lu.secondes, &lu.reste, &avance) != 9 || avance == 0 ||
+        lu.etape < 0 || lu.etape > NombrePostes || lu.erreurs < 0 || lu.erreurs > 1000000 ||
+        !(lu.secondes >= 0) || !std::isfinite(lu.secondes) ||
+        !(lu.reste >= 0 && lu.reste <= plan.dureeSechage) || duree != plan.dureeSechage) return false;
+    for (int i = 0; i < NombrePostes; ++i) if (ordre[i] != plan.ordre[i]) return false;
+    if (lu.reste > 0 && (lu.etape == 0 || plan.ordre[lu.etape - 1] != Sechage)) return false;
+    texte += avance;
+    for (int i = 0; i < NombreObjets; ++i) {
+        auto& p = lu.positions[i];
+        char nom[32]{};
+        avance = 0;
+        if (std::sscanf(texte, " %31s %f %f %f %n", nom, &p.x, &p.y, &p.z, &avance) != 4 ||
+            avance == 0 || !PositionValide(p) || std::strcmp(nom, plan.objets[i].nom) != 0) return false;
+        texte += avance;
+    }
+    if (*texte) return false;
+    essai = lu;
+    return true;
+}
+} // namespace vr14

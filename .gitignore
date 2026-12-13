@@ -1,0 +1,9 @@
+/Build/
+/.jenga/
+/.jenga-typings/
+/Kits/
+/dist/
+/NKXR-*.zip
+/R3D-*.zip
+/atelier-vr14.save*
+/essais-vr14.csv

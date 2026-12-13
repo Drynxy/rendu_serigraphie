@@ -1,0 +1,110 @@
+[2026-12-13 17:20:08.470] [INF] [default] [NkXrSession.cpp:72 in Create] -> [NKXR] Session creee - systeme : NKXR Simulator
+
+[2026-12-13 17:20:08.471] [INF] [default] [NkDeviceFactory.cpp:350 in CreateAutoDetect] -> [NkDeviceFactory] NK_GFX_BACKEND : OpenGL essaye en premier
+
+[2026-12-13 17:20:08.471] [INF] [default] [NkGpuPolicy.cpp:112 in ApplyPreContext] -> [NkRHI_GpuPolicy] api=OpenGL pref=Default vendor=Any adapterIndex=-1
+
+[2026-12-13 17:20:08.616] [INF] [default] [NkOpenglDevice.cpp:1020 in Initialize] -> [NkRHI_GL] Debug callback installe (severity>=2 -> NkLog)
+
+[2026-12-13 17:20:08.616] [INF] [default] [NkOpenglDevice.cpp:1056 in Initialize] -> [NkRHI_GL] Initialized (GL 4.6, Intel(R) UHD Graphics)
+
+[2026-12-13 17:20:08.617] [INF] [default] [NkDeviceFactory.cpp:133 in CreateForApi] -> [NkDeviceFactory] Device RHI cree: OpenGL | caps non disponibles
+
+[2026-12-13 17:20:08.617] [INF] [default] [NkDeviceFactory.cpp:376 in CreateAutoDetect] -> [NkDeviceFactory] CreateAutoDetect: API selectionnee = OpenGL
+
+[2026-12-13 17:20:08.617] [INF] [default] [NkRendererImpl.cpp:83 in Initialize] -> [NkRendererImpl] Initialize start (api=1)
+
+[2026-12-13 17:20:08.618] [INF] [default] [NkRendererImpl.cpp:128 in Initialize] -> [NkRendererImpl] framesInFlight config=2 -> 3 (profondeur REELLE du device : les rings doivent la suivre, sinon deux frames consecutives partagent un slot)
+
+[2026-12-13 17:20:08.618] [INF] [default] [NkRendererImpl.cpp:150 in Initialize] -> [NkRendererImpl] FPS cap = 0 (0=vsync gere le rythme, env NK_FPS_CAP)
+
+[2026-12-13 17:20:08.618] [INF] [default] [NkRendererImpl.cpp:157 in Initialize] -> [NkRendererImpl]  step 0: InitRHI
+
+[2026-12-13 17:20:08.618] [INF] [default] [NkRendererImpl.cpp:162 in Initialize] -> [NkRendererImpl]  step 1: NkResources::Init
+
+[2026-12-13 17:20:08.618] [INF] [default] [NkResources.cpp:27 in Init] -> [NkResources]   1.a CreateDefaultTextures...
+
+[2026-12-13 17:20:08.618] [INF] [default] [NkResources.cpp:122 in CreateDefaultTextures] -> [NkResources]      White1x1...
+
+[2026-12-13 17:20:08.618] [INF] [default] [NkResources.cpp:124 in CreateDefaultTextures] -> [NkResources]      Black1x1...
+
+[2026-12-13 17:20:08.619] [INF] [default] [NkResources.cpp:126 in CreateDefaultTextures] -> [NkResources]      Normal1x1...
+
+[2026-12-13 17:20:08.619] [INF] [default] [NkResources.cpp:128 in CreateDefaultTextures] -> [NkResources]      Magenta1x1...
+
+[2026-12-13 17:20:08.619] [INF] [default] [NkResources.cpp:130 in CreateDefaultTextures] -> [NkResources]      Gray1x1...
+
+[2026-12-13 17:20:08.619] [INF] [default] [NkResources.cpp:132 in CreateDefaultTextures] -> [NkResources]      defaults done
+
+[2026-12-13 17:20:08.619] [INF] [default] [NkResources.cpp:32 in Init] -> [NkResources]   1.b CreateDefaultSamplers...
+
+[2026-12-13 17:20:08.620] [INF] [default] [NkResources.cpp:37 in Init] -> [NkResources]   1.c CreateStandardLayouts...
+
+[2026-12-13 17:20:08.620] [INF] [default] [NkResources.cpp:44 in Init] -> [NkResources]   1.d Init done
+
+[2026-12-13 17:20:08.620] [INF] [default] [NkRendererImpl.cpp:168 in Initialize] -> [NkRendererImpl]  step 2: NkShaderLibrary::Init
+
+[2026-12-13 17:20:08.620] [INF] [default] [NkRendererImpl.cpp:214 in Initialize] -> [NkRendererImpl]  step 3: NkRenderGraph::ctor
+
+[2026-12-13 17:20:08.621] [INF] [default] [NkRendererImpl.cpp:218 in Initialize] -> [NkRendererImpl]  step 4: NkTextureLibrary::Init
+
+[2026-12-13 17:20:08.621] [INF] [default] [NkRendererImpl.cpp:224 in Initialize] -> [NkRendererImpl]  step 5: NkMeshSystem::Init
+
+[2026-12-13 17:20:08.623] [INF] [default] [NkRendererImpl.cpp:230 in Initialize] -> [NkRendererImpl]  step 6: NkMaterialSystem::Init
+
+[2026-12-13 17:20:08.624] [INF] [default] [NkMaterialCollection.cpp:25 in Init] -> [NkMaterialCollection] Initialized (64 slots max, 1024 bytes UBO, 4 preset slots)
+
+[2026-12-13 17:20:08.624] [INF] [default] [NkMaterialLibrary.cpp:33 in Init] -> [NkMaterialLibrary] Initialized
+
+[2026-12-13 17:20:08.641] [INF] [default] [NkShaderLibrary.cpp:771 in LoadOrCompileVF] -> [NkShaderLibrary] 'Render2D' -> chemin NkSL (vrai dialecte) : D:/list/serigraphie_virtuel/rendu_serigraphie/Build/Bin/Debug-Windows/AtelierSerigraphie/Resources/NKRenderer/Shaders/Render2D/NkSL/render2d.vert.nksl
+
+[2026-12-13 17:20:08.648] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x72657623)
+
+[2026-12-13 17:20:08.668] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x72657623)
+
+[2026-12-13 17:20:08.668] [INF] [default] [NkShaderLibrary.cpp:594 in CompileVF] -> [CompileVF] 'Render2D' vsGlsl=734 fsGlsl=7353 hlsl(vs=0,fs=0)
+
+[2026-12-13 17:20:08.939] [INF] [default] [NkShaderLibrary.cpp:771 in LoadOrCompileVF] -> [NkShaderLibrary] 'Glow2D' -> chemin NkSL (vrai dialecte) : D:/list/serigraphie_virtuel/rendu_serigraphie/Build/Bin/Debug-Windows/AtelierSerigraphie/Resources/NKRenderer/Shaders/Glow2D/NkSL/glow2d.vert.nksl
+
+[2026-12-13 17:20:08.941] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x72657623)
+
+[2026-12-13 17:20:08.947] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x72657623)
+
+[2026-12-13 17:20:08.947] [INF] [default] [NkShaderLibrary.cpp:594 in CompileVF] -> [CompileVF] 'Glow2D' vsGlsl=651 fsGlsl=652 hlsl(vs=0,fs=0)
+
+[2026-12-13 17:20:09.018] [INF] [default] [NkRendererImpl.cpp:310 in Initialize] -> [NkRendererImpl]  step10: InitTextRenderer
+
+[2026-12-13 17:20:09.019] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'ProggyClean' chargee : 13px
+
+[2026-12-13 17:20:09.023] [INF] [default] [NkFontAtlas.cpp:803 in Build] -> [NkFontAtlas] Build():215 glyphes rasterises, atlas 512x512, 37 points non nuls
+
+[2026-12-13 17:20:09.049] [INF] [default] [NkRendererImpl.cpp:320 in Initialize] -> [NkRendererImpl]  step12: InitOverlay
+
+[2026-12-13 17:20:09.049] [INF] [default] [NkRendererImpl.cpp:341 in Initialize] -> [NkRendererImpl]  step16: BuildDefaultRenderGraph
+
+[2026-12-13 17:20:09.050] [INF] [default] [NkRendererImpl.cpp:345 in Initialize] -> [NkRendererImpl] Initialize done
+
+[2026-12-13 17:20:09.069] [INF] [default] [NkAudioBackends.cpp:325 in Initialize] -> [WASAPI] Format negocie : 44100 Hz, 2 canaux, Float32
+[2026-12-13 17:20:09.108] [INF] [default] [NkAudioBackends.cpp:343 in Initialize] -> [WASAPI] Buffer effectif : 970 frames
+[2026-12-13 17:20:09.109] [INF] [default] [NkAudioBackends.cpp:370 in Initialize] -> [WASAPI] Initialize OK
+[2026-12-13 17:20:09.109] [INF] [default] [NkAudioEngineCore.cpp:892 in Initialize] -> [AudioEngine] device reel : 44100 Hz, 2 canaux, 970 frames/callback (mixBuffer=1940)
+[2026-12-13 17:20:09.112] [INF] [default] [NkRendererImpl.cpp:627 in RebuildRenderGraph] -> [NkRendererImpl] RebuildRenderGraph #1
+
+[2026-12-13 17:20:09.115] [INF] [default] [NkRenderGraph.cpp:565 in Execute] -> [NkRenderGraph] Execute frame=1 : passes=1 swap=1278x712
+
+[2026-12-13 17:20:09.116] [INF] [default] [NkRenderGraph.cpp:601 in Execute] -> [NkRenderGraph]   pass 'Overlay2D' enabled=true hasExecute=true colors=1 hasDepth=false
+
+[2026-12-13 17:20:09.121] [INF] [default] [NkRenderGraph.cpp:565 in Execute] -> [NkRenderGraph] Execute frame=2 : passes=1 swap=1278x712
+
+[2026-12-13 17:20:09.121] [INF] [default] [NkRenderGraph.cpp:601 in Execute] -> [NkRenderGraph]   pass 'Overlay2D' enabled=true hasExecute=true colors=1 hasDepth=false
+
+[2026-12-13 17:20:09.132] [INF] [default] [NkRenderGraph.cpp:565 in Execute] -> [NkRenderGraph] Execute frame=3 : passes=1 swap=1278x712
+
+[2026-12-13 17:20:09.132] [INF] [default] [NkRenderGraph.cpp:601 in Execute] -> [NkRenderGraph]   pass 'Overlay2D' enabled=true hasExecute=true colors=1 hasDepth=false
+
+[2026-12-13 17:20:09.596] [INF] [default] [main.cpp:430 in nkmain] -> [VR14] backend=OpenGL prediction=0 images=30 moyenne_ms=16.187 echecs_EndFrame=0
+
+[2026-12-13 17:20:09.615] [INF] [default] [NkMaterialLibrary.cpp:45 in Shutdown] -> [NkMaterialLibrary] Shutdown
+
+[2026-12-13 17:20:09.636] [INF] [default] [NkOpenglDevice.cpp:1159 in Shutdown] -> [NkRHI_GL] Shutdown
+

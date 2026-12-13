@@ -1,0 +1,29 @@
+import os
+from Jenga import *
+
+with workspace("AtelierSerigraphie", location="."):
+    configurations(["Debug", "Release"])
+    targetoses([TargetOS.WINDOWS])
+    targetarchs([TargetArch.X86_64])
+
+    _kit_choisi = os.environ.get("VR14_R3D", "").strip()
+    try:
+        loadkit(_kit_choisi or "R3D")
+        _r3d_disponible = True
+    except FileNotFoundError:
+        if _kit_choisi:
+            raise
+        _r3d_disponible = False
+        try:
+            loadkit(os.environ.get("VR14_NKXR", "").strip() or "NKXR")
+            _nkxr_disponible = True
+        except FileNotFoundError:
+            if os.environ.get("VR14_NKXR"):
+                raise
+            _nkxr_disponible = False
+            print("[VR14] Installer NKXR pour XRDiagnostic et R3D >= 1.1.0 pour AtelierSerigraphie.")
+        else:
+            print("[VR14] NKXR détecté. R3D >= 1.1.0 est requis pour AtelierSerigraphie.")
+
+    with include("src/piece/build_piece.jenga"):
+        pass

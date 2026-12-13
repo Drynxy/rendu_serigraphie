@@ -1,24 +1,19 @@
-#ifndef PIECE_H
-#define PIECE_H
+#pragma once
 
-namespace nk {
+#include "../interaction/atelier.h"
 
-// Cotes de la pièce (mesures réelles en mètres
-struct PieceCotes {
-    static constexpr float sol_longueur_m  = 5.00f;  // 500 cm
-    static constexpr float sol_largeur_m   = 4.00f;  // 400 cm
-    static constexpr float plafond_hauteur_m = 3.20f; // 320 cm
-    static constexpr float porte_largeur_m   = 1.16f; // 116 cm
-    static constexpr float porte_hauteur_m   = 2.10f; // 210 cm
-    static constexpr float fenetre1_largeur_m = 1.26f; // 126 cm
-    static constexpr float fenetre1_hauteur_m = 1.39f; // 139 cm
-    static constexpr float fenetre2_largeur_m = 0.70f; // 70 cm
-    static constexpr float fenetre2_hauteur_m = 0.50f; // 50 cm
-};
+namespace vr14 {
 
+constexpr float Longueur = 5.00f;
+constexpr float Largeur = 4.00f;
+constexpr float Hauteur = 3.20f;
 
-void draw_piece_vide();
+struct Ouverture { float u, bas, largeur, hauteur; };
+struct Mur { Point origine, direction; float largeur; Ouverture ouverture; };
+struct Surface { Point coins[4]; };
 
-}
+extern const Mur murs[4];
+Point PointDuMur(const Mur& mur, float u, float hauteur);
+int SurfacesDuMur(const Mur& mur, Surface (&surfaces)[4]);
 
-#endif
+} // namespace vr14

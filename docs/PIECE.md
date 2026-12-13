@@ -30,3 +30,10 @@ Photos prises par l'équipe (fichiers lourds dans `docs/photos/`).
 - Photo 4 — `docs/photos/IMG_20261206_221219.jpg`
 - Photo 5 — `docs/photos/IMG_20261206_221231.jpg`
 - Photo 6 — `docs/photos/IMG_20261206_221236.jpg`
+
+
+## Implantation dans le simulateur
+
+Le salon sert de volume de référence pour installer virtuellement les quatre postes de formation à la sérigraphie. Leur disposition est une proposition d'atelier.
+
+Le journal indique que le bas des fenêtres est à 90 cm et 110 cm du sol. La porte et les fenêtres sont centrées provisoirement dans leurs murs. Leurs déports horizontaux et les dimensions complètes de la poutre restent à relever.
