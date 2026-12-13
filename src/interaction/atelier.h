@@ -41,6 +41,17 @@ struct Essai {
 
 enum class Resultat { Accepte, MauvaisOrdre, SechageEnCours, Termine };
 
+struct Support {
+    Point centre;
+    Point taille;
+};
+
+enum class Prise { Possible, HorsPortee, Sechage };
+
+extern const Support Tables[NombrePostes];
+Prise EvaluerPrise(const Essai& essai, int index, Point tete);
+bool PoserObjet(const Plan& plan, Essai& essai, int index, Point cible);
+
 const char* NomPoste(Poste poste);
 using LecteurFichier = bool (*)(const char* chemin, char* texte, decltype(sizeof(0)) capacite);
 bool LirePlan(const char* texte, Plan& plan, LecteurFichier lire, char (&fichierEnErreur)[64]);

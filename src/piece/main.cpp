@@ -25,8 +25,6 @@ namespace vr = vr14;
 
 namespace {
 constexpr char Etat[] = "atelier-vr14.save";
-constexpr vr::Point Postes[4] = {{0.7f, 0.8f, -3.45f}, {1.9f, 0.8f, -3.45f},
-                               {3.1f, 0.8f, -3.45f}, {4.3f, 0.8f, -3.45f}};
 constexpr const char* Etiquettes[] = {"F1 Preparation", "F2 Encrage", "F3 Sechage", "F4 Controle"};
 
 bool LireFichier(const char* chemin, char* texte, usize capacite) {
@@ -69,8 +67,6 @@ void JournalEssai(const vr::Essai& essai) {
     const int n = std::snprintf(ligne, sizeof(ligne), "%d,%.3f\n", essai.erreurs, double(essai.secondes));
     if (n > 0 && n < int(sizeof(ligne))) f.Write(ligne, static_cast<usize>(n));
 }
-
-float Limiter(float x, float a, float b) { return x < a ? a : (x > b ? b : x); }
 
 NkVec3f VersOeil(const xr::NkXrView& vue, vr::Point p) {
     return vue.orientation.Conjugate() * (NkVec3f{p.x, p.y, p.z} - vue.position);
@@ -187,7 +183,7 @@ struct Oeil {
     }
 };
 
-void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int selection, const char* statut) {
+void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int selection, int tenu, vr::Point positionTenue, const char* statut) {
     const NkVec4f structure{0.40f, 0.55f, 0.66f, 1};
     oeil.dessin.FillRect(oeil.panneau, {0.035f, 0.055f, 0.08f, 1});
     oeil.Surface({{{0, 0, 0}, {5, 0, 0}, {5, 0, -4}, {0, 0, -4}}}, {0.12f, 0.17f, 0.22f, 1});
@@ -211,13 +207,13 @@ void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int sele
     }
     for (int p = 0; p < vr::NombrePostes; ++p) {
         const bool actif = essai.etape < vr::NombrePostes && plan.ordre[essai.etape] == p && essai.reste <= 0;
-        oeil.Boite({Postes[p].x, 0.45f, Postes[p].z}, {0.95f, 0.80f, 0.65f},
+        oeil.Boite(vr::Tables[p].centre, vr::Tables[p].taille,
                    actif ? NkVec4f{0.19f, 0.68f, 0.56f, 1} : NkVec4f{0.26f, 0.37f, 0.49f, 1});
     }
     const NkVec4f couleurs[] = {{0.83f, 0.84f, 0.89f, 1}, {0.79f, 0.56f, 0.19f, 1},
                                {0.37f, 0.30f, 0.74f, 1}, {0.13f, 0.59f, 0.76f, 1}, {0.20f, 0.72f, 0.37f, 1}};
     for (int i = 0; i < vr::NombreObjets; ++i) {
-        const auto p = essai.positions[i];
+        const auto p = i == tenu ? positionTenue : essai.positions[i];
         const auto& objet = plan.objets[i];
         auto couleur = couleurs[essai.etape];
         if (i != 0) {
@@ -230,15 +226,15 @@ void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int sele
         }
         if (i == selection) oeil.Etiquette({p.x, p.y + 0.16f, p.z}, plan.objets[i].nom);
     }
-    for (int p = 0; p < vr::NombrePostes; ++p) oeil.Etiquette({Postes[p].x, 1.24f, Postes[p].z}, Etiquettes[p]);
+    for (int p = 0; p < vr::NombrePostes; ++p) oeil.Etiquette({vr::Tables[p].centre.x, 1.24f, vr::Tables[p].centre.z}, Etiquettes[p]);
     if (essai.etape < vr::NombrePostes && essai.reste <= 0) {
-        const auto p = Postes[plan.ordre[essai.etape]];
+        const auto p = vr::Tables[plan.ordre[essai.etape]].centre;
         oeil.Etiquette({p.x, 1.44f, p.z}, "ETAPE EN COURS");
     }
     if (essai.reste > 0) {
         char texte[48]{};
         std::snprintf(texte, sizeof(texte), "Sechage : %.1f s", double(essai.reste));
-        oeil.Etiquette({Postes[vr::Sechage].x, 1.44f, Postes[vr::Sechage].z}, texte);
+        oeil.Etiquette({vr::Tables[vr::Sechage].centre.x, 1.44f, vr::Tables[vr::Sechage].centre.z}, texte);
     }
     oeil.Etiquette({2.5f, 2.0f, -3.55f}, statut);
     oeil.Etiquette({0.75f, 0.14f, -1.05f}, "1 m");
@@ -303,6 +299,7 @@ int nkmain(const NkEntryState& etat) {
     vr::Commencer(plan, essai);
     int selection = 0;
     int tenu = -1;
+    vr::Point positionTenue{};
     const char* statut = "1-5 selection | E saisir/poser";
     char refus[64]{};
     vr::Point tete{2.5f, 1.65f, -0.3f};
@@ -337,16 +334,28 @@ int nkmain(const NkEntryState& etat) {
                 statut = "Nouvel essai";
             }
             if (key == NkKey::NK_E) {
-                const auto p = essai.positions[selection];
-                const float dx = p.x - tete.x, dz = p.z - tete.z;
-                if (tenu >= 0) { tenu = -1; statut = "Objet pose"; }
-                else if (selection == 0 && essai.reste > 0) statut = "Le tee-shirt seche encore";
-                else if (dx * dx + dz * dz > 1.44f) statut = "Approchez-vous de l'objet";
-                else { tenu = selection; statut = "Objet saisi"; }
+                if (tenu >= 0) {
+                    if (vr::PoserObjet(plan, essai, tenu, positionTenue)) {
+                        tenu = -1;
+                        statut = "Objet pose";
+                    } else {
+                        statut = "Pose impossible ici";
+                    }
+                } else {
+                    switch (vr::EvaluerPrise(essai, selection, tete)) {
+                        case vr::Prise::Possible:
+                            tenu = selection;
+                            positionTenue = essai.positions[selection];
+                            statut = "Objet saisi";
+                            break;
+                        case vr::Prise::Sechage: statut = "Le tee-shirt seche encore"; break;
+                        case vr::Prise::HorsPortee: statut = "Approchez-vous de l'objet"; break;
+                    }
+                }
             }
             const int poste = int(key) - int(NkKey::NK_F1);
             if (poste >= 0 && poste < vr::NombrePostes) {
-                const auto p = Postes[poste];
+                const auto p = vr::Tables[poste].centre;
                 const float dx = p.x - tete.x, dz = p.z - tete.z;
                 if (tenu != 0 || dx * dx + dz * dz > 1.69f) {
                     statut = "Approchez-vous avec le tee-shirt en main";
@@ -362,7 +371,7 @@ int nkmain(const NkEntryState& etat) {
                 } else if (resultat == vr::Resultat::SechageEnCours) {
                     statut = "Attendez la fin du sechage";
                 } else if (essai.etape != avant) {
-                    essai.positions[0] = {p.x, p.y + 0.07f, p.z};
+                    vr::PoserObjet(plan, essai, 0, p);
                     tenu = -1;
                     statut = resultat == vr::Resultat::Termine ? "Essai termine" : "Poste valide";
                     if (resultat == vr::Resultat::Termine) JournalEssai(essai);
@@ -383,9 +392,9 @@ int nkmain(const NkEntryState& etat) {
             if (son.IsValid()) {
                 VoiceParams param;
                 param.source3d.positional = true;
-                param.source3d.position[0] = Postes[vr::Sechage].x;
-                param.source3d.position[1] = Postes[vr::Sechage].y;
-                param.source3d.position[2] = Postes[vr::Sechage].z;
+                param.source3d.position[0] = vr::Tables[vr::Sechage].centre.x;
+                param.source3d.position[1] = vr::Tables[vr::Sechage].centre.y;
+                param.source3d.position[2] = vr::Tables[vr::Sechage].centre.z;
                 audio.Play(son, param);
             }
         }
@@ -407,8 +416,7 @@ int nkmain(const NkEntryState& etat) {
                 audio.SetListenerPosition(p.x, p.y, p.z);
                 audio.SetListenerOrientation(avant.x, avant.y, avant.z, 0, 1, 0);
             }
-            if (tenu >= 0) essai.positions[tenu] = {Limiter(p.x + avant.x * 0.6f, 0.1f, 4.9f), 1.15f,
-                                                   Limiter(p.z + avant.z * 0.6f, -3.9f, -0.1f)};
+            if (tenu >= 0) positionTenue = {p.x + avant.x * 0.65f, p.y - 0.30f, p.z + avant.z * 0.65f};
         }
         const auto dimensions = fenetre.GetSize();
         if (vuesOk && dimensions.x && dimensions.y && rendu->BeginFrame()) {
@@ -416,7 +424,7 @@ int nkmain(const NkEntryState& etat) {
             if (auto* dessin = rendu->GetRender2D()) {
                 for (int i = 0; i < xr::NK_XR_EYE_COUNT; ++i) {
                     Oeil oeil{vues[i], {i * demi, 0, demi, float(dimensions.y)}, *dessin, rendu->GetTextRenderer()};
-                    Dessiner(oeil, plan, essai, selection, statut);
+                    Dessiner(oeil, plan, essai, selection, tenu, positionTenue, statut);
                 }
                 ++images;
             }

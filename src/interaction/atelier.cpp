@@ -1,5 +1,6 @@
 #include "atelier.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -40,6 +41,50 @@ bool LireObjet(const char* texte, Objet& objet) {
     }
     return *texte == '\0';
 }
+}
+
+const Support Tables[NombrePostes] = {
+    {{0.7f, 0.45f, -3.45f}, {0.95f, 0.80f, 0.65f}},
+    {{1.9f, 0.45f, -3.45f}, {0.95f, 0.80f, 0.65f}},
+    {{3.1f, 0.45f, -3.45f}, {0.95f, 0.80f, 0.65f}},
+    {{4.3f, 0.45f, -3.45f}, {0.95f, 0.80f, 0.65f}}
+};
+
+Prise EvaluerPrise(const Essai& essai, int index, Point tete) {
+    if (index < 0 || index >= NombreObjets) return Prise::HorsPortee;
+    if (index == 0 && essai.reste > 0) return Prise::Sechage;
+    const auto p = essai.positions[index];
+    const float dx = p.x - tete.x, dz = p.z - tete.z;
+    return dx * dx + dz * dz <= 1.44f ? Prise::Possible : Prise::HorsPortee;
+}
+
+bool PoserObjet(const Plan& plan, Essai& essai, int index, Point cible) {
+    if (index < 0 || index >= NombreObjets || !std::isfinite(cible.x) || !std::isfinite(cible.z)) return false;
+    const auto& objet = plan.objets[index];
+    if (objet.nombreVolumes < 1 || objet.nombreVolumes > MaxVolumes) return false;
+    auto bord = [](const Volume& v, float sens) {
+        return Point{v.centre.x + sens * v.taille.x / 2, v.centre.y + sens * v.taille.y / 2,
+                     v.centre.z + sens * v.taille.z / 2};
+    };
+    auto min = bord(objet.volumes[0], -1), max = bord(objet.volumes[0], 1);
+    for (int i = 1; i < objet.nombreVolumes; ++i) {
+        const auto bas = bord(objet.volumes[i], -1), haut = bord(objet.volumes[i], 1);
+        min = {std::min(min.x, bas.x), std::min(min.y, bas.y), std::min(min.z, bas.z)};
+        max = {std::max(max.x, haut.x), std::max(max.y, haut.y), std::max(max.z, haut.z)};
+    }
+    if (cible.x + min.x < 0 || cible.x + max.x > 5 || cible.z + min.z < -4 || cible.z + max.z > 0) return false;
+    float support = 0;
+    for (const auto& table : Tables) {
+        const float x0 = table.centre.x - table.taille.x / 2, x1 = table.centre.x + table.taille.x / 2;
+        const float z0 = table.centre.z - table.taille.z / 2, z1 = table.centre.z + table.taille.z / 2;
+        const float gauche = cible.x + min.x, droite = cible.x + max.x;
+        const float avant = cible.z + min.z, arriere = cible.z + max.z;
+        if (droite <= x0 || gauche >= x1 || arriere <= z0 || avant >= z1) continue;
+        if (gauche < x0 || droite > x1 || avant < z0 || arriere > z1) return false;
+        support = table.centre.y + table.taille.y / 2;
+    }
+    essai.positions[index] = {cible.x, support - min.y, cible.z};
+    return true;
 }
 
 const char* NomPoste(Poste poste) {

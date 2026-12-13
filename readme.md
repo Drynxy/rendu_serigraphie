@@ -32,7 +32,7 @@ py -m Jenga build --target AtelierSerigraphie --config Debug --no-daemon
 ## Faire un essai
 
 - Se déplacer avec les commandes du simulateur NKXR, notamment WASD ou ZQSD, et regarder avec la souris selon la capture de la fenêtre.
-- Touches **1 à 5** pour sélectionner un objet, **E** pour saisir ou poser à portée. Le tee-shirt est le premier objet.
+- Touches **1 à 5** pour sélectionner un objet, **E** pour saisir à portée. Appuyer à nouveau sur **E** pour poser l’objet devant soi, au sol ou sur un poste si sa base tient sur le plateau. Le tee-shirt est le premier objet.
 - S'approcher du poste avec le tee-shirt en main. **F1** préparation, **F2** encrage, **F3** séchage, **F4** contrôle. Le panneau désigne l'étape attendue. Chaque étape réussie change la couleur du tee-shirt. Attendre le signal sonore avant de reprendre le tee-shirt au séchoir.
 - **F5** sauvegarde, **F9** recharge, **F10** recommence, **Échap** quitte. L'essai terminé ajoute ses erreurs d'ordre et sa durée dans `essais-vr14.csv`. Le fichier de sauvegarde garde aussi les cinq positions et le temps de séchage restant.
 

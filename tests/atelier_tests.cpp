@@ -59,6 +59,23 @@ int main() {
     Verifier(vr14::Deposer(plan, essai, vr14::Encrage) == vr14::Resultat::Accepte, "encrage");
     Verifier(vr14::Deposer(plan, essai, vr14::Sechage) == vr14::Resultat::Accepte, "lancement du séchage");
     vr14::Avancer(essai, 2.25f);
+    Verifier(vr14::EvaluerPrise(essai, 0, essai.positions[0]) == vr14::Prise::Sechage,
+             "tee-shirt verrouille pendant le sechage");
+    vr14::Essai manipulation;
+    vr14::Commencer(plan, manipulation);
+    for (int i = 0; i < vr14::NombreObjets; ++i) {
+        Verifier(vr14::EvaluerPrise(manipulation, i, {0, 1.6f, 0}) == vr14::Prise::HorsPortee &&
+                 vr14::EvaluerPrise(manipulation, i, manipulation.positions[i]) == vr14::Prise::Possible,
+                 "saisie de chaque objet seulement a portee");
+        Verifier(vr14::PoserObjet(plan, manipulation, i, {2.5f, 1.1f, -1.5f}) &&
+                 Pres(manipulation.positions[i].x, 2.5f) && manipulation.positions[i].y < 0.2f,
+                 "pose de chaque objet au sol");
+    }
+    Verifier(vr14::PoserObjet(plan, manipulation, 0, vr14::Tables[0].centre) &&
+             Pres(manipulation.positions[0].y, 0.87f), "tee-shirt pose a plat sur le poste");
+    Verifier(!vr14::PoserObjet(plan, manipulation, 0, {0.25f, 1.1f, -3.45f}) &&
+             !vr14::PoserObjet(plan, manipulation, 0, {0, 1.1f, -2}) &&
+             Pres(manipulation.positions[0].y, 0.87f), "pose refusee sur le bord ou hors de la piece");
     essai.positions[4].x = 3.75f;
     char etat[1024]{};
     Verifier(vr14::EcrireEtat(plan, essai, etat, sizeof(etat)) > 0, "écriture de l'état");
