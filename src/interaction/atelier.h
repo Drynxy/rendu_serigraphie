@@ -11,10 +11,18 @@ struct Point {
     float x, y, z;
 };
 
+constexpr int MaxVolumes = 8;
+
+struct Volume {
+    Point centre;
+    Point taille;
+};
+
 struct Objet {
     char nom[32];
     Point position;
-    Point taille;
+    int nombreVolumes;
+    Volume volumes[MaxVolumes];
 };
 
 struct Plan {
@@ -34,7 +42,8 @@ struct Essai {
 enum class Resultat { Accepte, MauvaisOrdre, SechageEnCours, Termine };
 
 const char* NomPoste(Poste poste);
-bool LirePlan(const char* texte, Plan& plan);
+using LecteurFichier = bool (*)(const char* chemin, char* texte, decltype(sizeof(0)) capacite);
+bool LirePlan(const char* texte, Plan& plan, LecteurFichier lire, char (&fichierEnErreur)[64]);
 void Commencer(const Plan& plan, Essai& essai);
 Resultat Deposer(const Plan& plan, Essai& essai, Poste poste);
 bool Avancer(Essai& essai, float dt);

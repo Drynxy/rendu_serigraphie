@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 namespace {
 int erreurs = 0;
@@ -14,22 +15,42 @@ void Verifier(bool vrai, const char* message) {
 }
 
 bool Pres(float a, float b) { return std::fabs(a - b) < 0.001f; }
+
+bool LireFichier(const char* chemin, char* texte, size_t capacite) {
+    std::FILE* fichier = std::fopen(chemin, "rb");
+    if (!fichier) return false;
+    const size_t n = std::fread(texte, 1, capacite - 1, fichier);
+    const bool complet = n && std::feof(fichier) && !std::ferror(fichier);
+    std::fclose(fichier);
+    texte[n] = '\0';
+    return complet;
+}
+
+bool LireSansBac(const char* chemin, char* texte, size_t capacite) {
+    return std::strcmp(chemin, "data/objets/bac.objet") != 0 && LireFichier(chemin, texte, capacite);
+}
 }
 
 int main() {
-    std::FILE* fichier = std::fopen("data/atelier.txt", "rb");
-    if (!fichier) {
-        std::fprintf(stderr, "Lancer le test depuis le workspace : data/atelier.txt absent.\n");
-        return 2;
-    }
     char texte[4096]{};
-    const size_t n = std::fread(texte, 1, sizeof(texte) - 1, fichier);
-    const bool complet = std::feof(fichier) && !std::ferror(fichier);
-    std::fclose(fichier);
+    char fichierEnErreur[64]{};
     vr14::Plan plan{};
-    if (!complet || !n || !vr14::LirePlan(texte, plan)) return 3;
-    vr14::Plan invalide{};
-    Verifier(!vr14::LirePlan("VR14-PLAN-1 ENCRAGE ENCRAGE SECHAGE CONTROLE 8", invalide), "ordre dupliqué refusé");
+    if (!LireFichier("data/atelier.txt", texte, sizeof(texte)) ||
+        !vr14::LirePlan(texte, plan, LireFichier, fichierEnErreur)) {
+        std::fprintf(stderr, "Chargement impossible : %s\n", fichierEnErreur);
+        return 3;
+    }
+    const char* noms[] = {"TEE-SHIRT", "ECRAN", "RACLETTE", "ENCRE", "BAC"};
+    const int volumes[] = {3, 5, 2, 2, 5};
+    for (int i = 0; i < vr14::NombreObjets; ++i) {
+        Verifier(std::strcmp(plan.objets[i].nom, noms[i]) == 0 &&
+                 plan.objets[i].nombreVolumes == volumes[i], "objet et volumes charges");
+    }
+    Verifier(!vr14::LirePlan(texte, plan, LireSansBac, fichierEnErreur) &&
+             std::strcmp(fichierEnErreur, "data/objets/bac.objet") == 0 &&
+             std::strcmp(plan.objets[4].nom, "BAC") == 0, "fichier manquant et plan intact");
+    Verifier(!vr14::LirePlan("VR14-PLAN-2 ENCRAGE ENCRAGE SECHAGE CONTROLE 8",
+                           plan, LireFichier, fichierEnErreur), "ordre duplique refuse");
 
     vr14::Essai essai;
     vr14::Commencer(plan, essai);

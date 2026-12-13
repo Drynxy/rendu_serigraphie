@@ -25,6 +25,10 @@ py -m Jenga build --target AtelierSerigraphie --config Debug --no-daemon
 
 `py scripts/verifier_windows.py --clang-bin <dossier bin>` compile et exécute les deux contrôles. Ajouter `--avec-rendu` pour tester 120 images dans le simulateur graphique avec R3D.
 
+## Fichiers des objets
+
+`data/atelier.txt` liste les cinq objets. Chaque fichier `data/objets/*.objet` décrit un modèle : son nom, sa position dans la pièce et ses volumes. Chaque volume donne trois coordonnées relatives au centre de l’objet, puis trois dimensions, en mètres.
+
 ## Faire un essai
 
 - Se déplacer avec les commandes du simulateur NKXR, notamment WASD ou ZQSD, et regarder avec la souris selon la capture de la fenêtre.

@@ -22,17 +22,36 @@ bool PositionValide(Point p) {
 bool TailleValide(Point p) {
     return p.x > 0 && p.x <= 2 && p.y > 0 && p.y <= 2 && p.z > 0 && p.z <= 2;
 }
-} // namespace
+bool LireObjet(const char* texte, Objet& objet) {
+    int avance = 0;
+    if (std::sscanf(texte, "VR14-OBJET-1 %31s %f %f %f %2d %n", objet.nom,
+                    &objet.position.x, &objet.position.y, &objet.position.z,
+                    &objet.nombreVolumes, &avance) != 5 || avance == 0 ||
+        !PositionValide(objet.position) || objet.nombreVolumes < 1 || objet.nombreVolumes > MaxVolumes) return false;
+    texte += avance;
+    for (int i = 0; i < objet.nombreVolumes; ++i) {
+        auto& volume = objet.volumes[i];
+        avance = 0;
+        if (std::sscanf(texte, " %f %f %f %f %f %f %n", &volume.centre.x, &volume.centre.y, &volume.centre.z,
+                        &volume.taille.x, &volume.taille.y, &volume.taille.z, &avance) != 6 || avance == 0 ||
+            !TailleValide(volume.taille) || !(std::fabs(volume.centre.x) <= 1 &&
+            std::fabs(volume.centre.y) <= 1 && std::fabs(volume.centre.z) <= 1)) return false;
+        texte += avance;
+    }
+    return *texte == '\0';
+}
+}
 
 const char* NomPoste(Poste poste) {
     return noms[poste];
 }
 
-bool LirePlan(const char* texte, Plan& plan) {
+bool LirePlan(const char* texte, Plan& plan, LecteurFichier lire, char (&fichierEnErreur)[64]) {
+    fichierEnErreur[0] = '\0';
     Plan lu{};
     char nomsLus[NombrePostes][32]{};
     int avance = 0;
-    if (std::sscanf(texte, "VR14-PLAN-1 %31s %31s %31s %31s %f %n",
+    if (std::sscanf(texte, "VR14-PLAN-2 %31s %31s %31s %31s %f %n",
                     nomsLus[0], nomsLus[1], nomsLus[2], nomsLus[3], &lu.dureeSechage, &avance) != 5 ||
         avance == 0 || !(lu.dureeSechage >= 1 && lu.dureeSechage <= 1800)) return false;
     texte += avance;
@@ -44,15 +63,22 @@ bool LirePlan(const char* texte, Plan& plan) {
         lu.ordre[i] = static_cast<Poste>(code);
     }
     if (lu.ordre[NombrePostes - 1] == Sechage) return false;
-    for (auto& objet : lu.objets) {
+    for (int i = 0; i < NombreObjets; ++i) {
+        char id[32]{};
         avance = 0;
-        if (std::sscanf(texte, " %31s %f %f %f %f %f %f %n", objet.nom,
-                        &objet.position.x, &objet.position.y, &objet.position.z,
-                        &objet.taille.x, &objet.taille.y, &objet.taille.z, &avance) != 7 ||
-            avance == 0 || !PositionValide(objet.position) || !TailleValide(objet.taille)) return false;
+        if (std::sscanf(texte, " %31[a-z0-9-] %n", id, &avance) != 1 || avance == 0) return false;
         texte += avance;
+        std::snprintf(fichierEnErreur, sizeof(fichierEnErreur), "data/objets/%s.objet", id);
+        char modele[2048]{};
+        auto& objet = lu.objets[i];
+        if (!lire(fichierEnErreur, modele, sizeof(modele)) || !LireObjet(modele, objet)) return false;
+        if (i == 0 && std::strcmp(objet.nom, "TEE-SHIRT") != 0) return false;
+        for (int j = 0; j < i; ++j) {
+            if (std::strcmp(lu.objets[j].nom, objet.nom) == 0) return false;
+        }
     }
-    if (*texte || std::strcmp(lu.objets[0].nom, "TEE-SHIRT") != 0) return false;
+    fichierEnErreur[0] = '\0';
+    if (*texte) return false;
     plan = lu;
     return true;
 }

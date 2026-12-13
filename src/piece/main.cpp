@@ -218,16 +218,15 @@ void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int sele
                                {0.37f, 0.30f, 0.74f, 1}, {0.13f, 0.59f, 0.76f, 1}, {0.20f, 0.72f, 0.37f, 1}};
     for (int i = 0; i < vr::NombreObjets; ++i) {
         const auto p = essai.positions[i];
-        if (i == 0) {
-            const auto taille = plan.objets[i].taille;
-            const auto col = couleurs[essai.etape];
-            oeil.Boite(p, {taille.x * 0.65f, taille.y, taille.z}, col);
-            for (int cote = -1; cote <= 1; cote += 2)
-                oeil.Boite({p.x + cote * taille.x * 0.40f, p.y, p.z - taille.z * 0.29f},
-                           {taille.x * 0.26f, taille.y, taille.z * 0.38f}, col);
-        } else {
-            oeil.Boite(p, plan.objets[i].taille, i == selection ? NkVec4f{0.96f, 0.73f, 0.28f, 1}
-                                                               : NkVec4f{0.65f, 0.42f, 0.26f, 1});
+        const auto& objet = plan.objets[i];
+        auto couleur = couleurs[essai.etape];
+        if (i != 0) {
+            couleur = i == selection ? NkVec4f{0.96f, 0.73f, 0.28f, 1} : NkVec4f{0.65f, 0.42f, 0.26f, 1};
+        }
+        for (int j = 0; j < objet.nombreVolumes; ++j) {
+            const auto& volume = objet.volumes[j];
+            oeil.Boite({p.x + volume.centre.x, p.y + volume.centre.y, p.z + volume.centre.z},
+                       volume.taille, couleur);
         }
         if (i == selection) oeil.Etiquette({p.x, p.y + 0.16f, p.z}, plan.objets[i].nom);
     }
@@ -249,8 +248,11 @@ void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int sele
 int nkmain(const NkEntryState& etat) {
     vr::Plan plan{};
     char donnees[4096]{};
-    if (!LireFichier("data/atelier.txt", donnees, sizeof(donnees)) || !vr::LirePlan(donnees, plan)) {
-        logger.Errorf("[VR14] Donnees invalides ou absentes : data/atelier.txt. Lancer depuis la racine.\n");
+    char fichierEnErreur[64]{};
+    if (!LireFichier("data/atelier.txt", donnees, sizeof(donnees)) ||
+        !vr::LirePlan(donnees, plan, LireFichier, fichierEnErreur)) {
+        logger.Errorf("[VR14] Fichier invalide ou absent : %s. Lancer depuis la racine.\n",
+                     fichierEnErreur[0] ? fichierEnErreur : "data/atelier.txt");
         return 1;
     }
     bool prediction = true;
