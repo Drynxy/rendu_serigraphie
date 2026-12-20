@@ -2,6 +2,15 @@
 
 namespace vr14 {
 
+Point TranslationVersPoste(Point centreYeux, int poste) {
+    Point cible = Entree;
+    if (poste >= 0 && poste < NombrePostes) {
+        cible = Tables[poste].centre;
+        cible.z += 0.80f;
+    }
+    return {cible.x - centreYeux.x, 0, cible.z - centreYeux.z};
+}
+
 // Origine en bas à gauche de chaque mur, axe longitudinal unitaire.
 // Centrage des ouvertures provisoire en attendant leurs déports mesurés.
 const Mur murs[4] = {

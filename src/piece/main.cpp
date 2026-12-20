@@ -274,7 +274,7 @@ int nkmain(const NkEntryState& etat) {
     xr::NkXrSessionDesc desc;
     desc.window = &fenetre;
     desc.ipdMeters = ipd;
-    desc.simulator.position = {2.5f, 1.65f, -0.3f};
+    desc.simulator.position = {vr::Entree.x, vr::Entree.y, vr::Entree.z};
     auto* session = xr::NkXrSession::Create(desc);
     if (!session) return 4;
     NkDeviceInitInfo init{};
@@ -300,9 +300,11 @@ int nkmain(const NkEntryState& etat) {
     int selection = 0;
     int tenu = -1;
     vr::Point positionTenue{};
-    const char* statut = "1-5 selection | E saisir/poser";
+    const char* statut = "6-9 postes | 0 entree | 1-5 objets | E saisir/poser";
     char refus[64]{};
-    vr::Point tete{2.5f, 1.65f, -0.3f};
+    vr::Point tete = vr::Entree;
+    NkVec3f decalage{0, 0, 0};
+    int destination = -2; // -2 aucune demande, -1 entrée
     bool ouvert = true;
     uint64 images = 0;
     uint64 echecsXr = 0;
@@ -319,6 +321,9 @@ int nkmain(const NkEntryState& etat) {
             const auto* touche = evenement->As<NkKeyPressEvent>();
             if (!touche) continue;
             const auto key = touche->GetKey();
+            const int cible = int(key) - int(NkKey::NK_NUM6);
+            if (key == NkKey::NK_NUM0) destination = -1;
+            else if (cible >= 0 && cible < vr::NombrePostes) destination = cible;
             const int numero = int(key) - int(NkKey::NK_NUM1);
             if (numero >= 0 && numero < vr::NombreObjets && tenu < 0) selection = numero;
             if (key == NkKey::NK_ESCAPE) ouvert = false;
@@ -409,6 +414,13 @@ int nkmain(const NkEntryState& etat) {
         const xr::NkXrSpace monde(xr::NkXrSpaceType::NK_XR_SPACE_STAGE);
         const bool vuesOk = session->LocateViews(monde, prediction ? frame.predictedDisplayTime : maintenant, vues);
         if (vuesOk) {
+            if (destination != -2) {
+                const auto centre = (vues[0].position + vues[1].position) * 0.5f;
+                const auto d = vr::TranslationVersPoste({centre.x, centre.y, centre.z}, destination);
+                decalage = NkVec3f{d.x, 0, d.z};
+                destination = -2;
+            }
+            for (auto& vue : vues) vue.position = vue.position + decalage;
             const auto p = (vues[0].position + vues[1].position) * 0.5f;
             tete = {p.x, p.y, p.z};
             const auto avant = vues[0].orientation * NkVec3f{0, 0, -1};

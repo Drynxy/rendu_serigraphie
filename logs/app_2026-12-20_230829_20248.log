@@ -1,0 +1,6 @@
+[2026-12-20 23:08:29.572] [INF] [default] [NkXrSimulatorBackend.cpp:68 in Initialize] -> [NKXR/Sim] Pose figee (yaw 0.0?, pitch 0.0?).
+
+[2026-12-20 23:08:29.572] [INF] [default] [NkXrSession.cpp:72 in Create] -> [NKXR] Session creee - systeme : NKXR Simulator
+
+[2026-12-20 23:08:29.573] [INF] [default] [xr_diagnostic.cpp:27 in nkmain] -> [VR14] poses=1 fin=1 ecart_carre=0.00409602 (diagnostic sans images GPU)
+

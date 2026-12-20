@@ -32,6 +32,14 @@ bool LireSansBac(const char* chemin, char* texte, size_t capacite) {
 }
 
 int main() {
+    for (int i = -1; i < vr14::NombrePostes; ++i) {
+        const vr14::Point origine{1.3f, 1.7f, -1.2f};
+        const auto d = vr14::TranslationVersPoste(origine, i);
+        const auto cible = i < 0 ? vr14::Entree : vr14::Tables[i].centre;
+        Verifier(Pres(origine.x + d.x, cible.x) && Pres(d.y, 0)
+                 && Pres(origine.z + d.z, cible.z + (i < 0 ? 0 : 0.8f)),
+                 "Teleportation horizontale devant chaque poste et retour entree");
+    }
     char texte[4096]{};
     char fichierEnErreur[64]{};
     vr14::Plan plan{};
