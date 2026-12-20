@@ -14,3 +14,7 @@ Le test automatique vérifie les coordonnées d’arrivée et l’absence de dé
 ## Semaine 3 — panneau de l’atelier
 
 Codex (OpenAI) a généré la géométrie du panneau dans `src/interface/panneau.h`, son intégration au rendu par œil dans `src/piece/main.cpp` et les indications de vérification du README. Le texte utilise la police par défaut de NKRenderer.
+
+Codex a également ajouté le calcul de la progression à partir de l’essai, l’affichage des quatre lignes et les tests de progression dans `tests/atelier_tests.cpp`.
+
+Pour les indications contextuelles, Codex a intégré les consignes de prise, de déplacement et de validation, les messages temporaires de refus, les tests associés et le scénario de vérification du README.

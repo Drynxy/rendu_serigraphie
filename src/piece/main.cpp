@@ -202,7 +202,7 @@ struct Oeil {
         texte->DrawText({milieu.x - demi, y}, message, police, taille);
     }
 
-    void PanneauAtelier(const char* statut) {
+    void PanneauAtelier(const vr::Plan& plan, const vr::Essai& essai, const char* statut, bool erreur) {
         using namespace vr14::panneau;
         if (vue.position.z <= Z) return;
         Surface(Fond, {0.018f, 0.045f, 0.085f, 1});
@@ -210,10 +210,30 @@ struct Oeil {
         Surface(Signal, {1, 0.68f, 0.18f, 1});
         Surface(Separateur, {0.26f, 0.55f, 0.59f, 1});
         Contour(Fond, {0.34f, 0.78f, 0.76f, 1});
-        LignePanneau(2.74f, 0.24f, "ATELIER DE SERIGRAPHIE");
-        LignePanneau(2.39f, 0.19f, "1-5  Choisir    E  Saisir ou poser");
-        LignePanneau(2.13f, 0.19f, "6-9  Postes     0  Entree");
-        LignePanneau(1.79f, 0.21f, statut);
+        const auto progression = LireProgression(essai);
+        char ligne[96]{};
+        std::snprintf(ligne, sizeof(ligne), "SERIGRAPHIE   %d/%d   |   %.0f s   |   Erreurs : %d",
+                      progression.validees, vr::NombrePostes, double(essai.secondes), essai.erreurs);
+        LignePanneau(3.0f, 0.19f, ligne);
+        for (int i = 0; i < vr::NombrePostes; ++i) {
+            const float y = 2.73f - 0.25f * i;
+            const auto etat = progression.lignes[i];
+            const auto* poste = Etiquettes[plan.ordre[i]];
+            const bool active = etat == EtatLigne::Active;
+            const bool validee = etat == EtatLigne::Validee;
+            const NkVec4f fond = active ? NkVec4f{0.55f, 0.22f, 0.025f, 1} :
+                                 validee ? NkVec4f{0.025f, 0.30f, 0.20f, 1} :
+                                           NkVec4f{0.055f, 0.10f, 0.16f, 1};
+            Surface(Rectangle(0.66f, y - 0.115f, 4.30f, y + 0.115f), fond);
+            if (active && essai.reste > 0)
+                std::snprintf(ligne, sizeof(ligne), "%d. %s  |  %.1f s restantes", i + 1, poste, double(essai.reste));
+            else
+                std::snprintf(ligne, sizeof(ligne), "%d. %s  |  %s", i + 1, poste,
+                              validee ? "OK" : active ? "A FAIRE" : "En attente");
+            LignePanneau(y, 0.185f, ligne);
+        }
+        if (erreur) Surface(Rectangle(0.66f, Bas, 4.30f, 1.84f), {0.49f, 0.045f, 0.045f, 1});
+        LignePanneau(1.72f, 0.18f, statut);
     }
 
     void Etiquette(vr::Point p, const char* libelle) {
@@ -231,7 +251,7 @@ struct Oeil {
     }
 };
 
-void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int selection, int tenu, vr::Point positionTenue, const char* statut) {
+void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int selection, int tenu, vr::Point positionTenue, const char* statut, bool erreur) {
     const NkVec4f structure{0.40f, 0.55f, 0.66f, 1};
     oeil.dessin.FillRect(oeil.panneau, {0.035f, 0.055f, 0.08f, 1});
     oeil.Surface({{{0, 0, 0}, {5, 0, 0}, {5, 0, -4}, {0, 0, -4}}}, {0.12f, 0.17f, 0.22f, 1});
@@ -274,7 +294,7 @@ void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int sele
         }
         if (i == selection) oeil.Etiquette({p.x, p.y + 0.16f, p.z}, plan.objets[i].nom);
     }
-    oeil.PanneauAtelier(statut);
+    oeil.PanneauAtelier(plan, essai, statut, erreur);
     for (int p = 0; p < vr::NombrePostes; ++p) oeil.Etiquette({vr::Tables[p].centre.x, 1.24f, vr::Tables[p].centre.z}, Etiquettes[p]);
     if (essai.etape < vr::NombrePostes && essai.reste <= 0) {
         const auto p = vr::Tables[plan.ordre[essai.etape]].centre;
@@ -348,7 +368,7 @@ int nkmain(const NkEntryState& etat) {
     int selection = 0;
     int tenu = -1;
     vr::Point positionTenue{};
-    const char* statut = "Choisissez le tee-shirt avec 1";
+    vr::panneau::Retour retour;
     char refus[64]{};
     vr::Point tete = vr::Entree;
     NkVec3f decalage{0, 0, 0};
@@ -360,6 +380,7 @@ int nkmain(const NkEntryState& etat) {
     auto precedent = xr::NkXrSession::Now();
     const auto debut = precedent;
     while (ouvert && fenetre.IsOpen() && (!limite || images < limite)) {
+        retour.Actualiser(float(double(xr::NkXrSession::Now() - precedent) / 1e9));
         NkEvent* evenement = nullptr;
         while (NkEvents().PollEvent(evenement)) {
             if (evenement->As<NkWindowCloseEvent>()) ouvert = false;
@@ -373,45 +394,64 @@ int nkmain(const NkEntryState& etat) {
             if (key == NkKey::NK_NUM0) destination = -1;
             else if (cible >= 0 && cible < vr::NombrePostes) destination = cible;
             const int numero = int(key) - int(NkKey::NK_NUM1);
-            if (numero >= 0 && numero < vr::NombreObjets && tenu < 0) selection = numero;
+            if (destination != -2) retour = {};
+            if (numero >= 0 && numero < vr::NombreObjets) {
+                if (tenu < 0) {
+                    selection = numero;
+                    retour = {};
+                } else retour.Afficher("Mains prises : E pour poser", true);
+            }
             if (key == NkKey::NK_ESCAPE) ouvert = false;
-            if (key == NkKey::NK_F5) statut = Sauver(plan, essai) ? "Sauvegarde ecrite" : "Erreur de sauvegarde";
+            if (key == NkKey::NK_F5) {
+                const bool ok = Sauver(plan, essai);
+                retour.Afficher(ok ? "Sauvegarde ecrite" : "Echec de sauvegarde", !ok);
+            }
             if (key == NkKey::NK_F9) {
                 const bool charge = LireFichier(Etat, donnees, sizeof(donnees)) && vr::LireEtat(plan, donnees, essai);
                 if (charge) tenu = -1;
-                statut = charge ? "Essai recharge" : "Sauvegarde absente ou invalide";
+                retour.Afficher(charge ? "Essai recharge" : "Sauvegarde absente ou invalide", !charge);
             }
             if (key == NkKey::NK_F10) {
                 vr::Commencer(plan, essai);
                 tenu = -1;
-                statut = "Nouvel essai";
+                selection = 0;
+                retour = {};
             }
             if (key == NkKey::NK_E) {
                 if (tenu >= 0) {
                     if (vr::PoserObjet(plan, essai, tenu, positionTenue)) {
                         tenu = -1;
-                        statut = "Objet pose";
+                        retour = {};
                     } else {
-                        statut = "Pose impossible ici";
+                        retour.Afficher("Pose refusee : visez une zone plane", true);
                     }
                 } else {
                     switch (vr::EvaluerPrise(essai, selection, tete)) {
                         case vr::Prise::Possible:
                             tenu = selection;
                             positionTenue = essai.positions[selection];
-                            statut = "Objet saisi";
+                            retour = {};
                             break;
-                        case vr::Prise::Sechage: statut = "Le tee-shirt seche encore"; break;
-                        case vr::Prise::HorsPortee: statut = "Approchez-vous de l'objet"; break;
+                        case vr::Prise::Sechage: retour.Afficher("Tee-shirt en cours de sechage", true); break;
+                        case vr::Prise::HorsPortee: retour.Afficher("Trop loin : approchez-vous de l'objet", true); break;
                     }
                 }
             }
             const int poste = int(key) - int(NkKey::NK_F1);
             if (poste >= 0 && poste < vr::NombrePostes) {
                 const auto p = vr::Tables[poste].centre;
-                const float dx = p.x - tete.x, dz = p.z - tete.z;
-                if (tenu != 0 || dx * dx + dz * dz > 1.69f) {
-                    statut = "Approchez-vous avec le tee-shirt en main";
+                if (essai.reste > 0 || essai.etape == vr::NombrePostes) {
+                    retour = {};
+                    continue;
+                }
+                if (tenu != 0) {
+                    retour.Afficher(tenu < 0 ? "Tee-shirt requis : 1 puis E" : "Mauvais objet : E pour poser", true);
+                    continue;
+                }
+                if (!vr::panneau::APortee(static_cast<vr::Poste>(poste), tete)) {
+                    std::snprintf(refus, sizeof(refus), "Trop loin | %d : rejoindre %s",
+                                  6 + plan.ordre[essai.etape], vr::NomPoste(plan.ordre[essai.etape]));
+                    retour.Afficher(refus, true);
                     continue;
                 }
                 const int avant = essai.etape;
@@ -419,17 +459,13 @@ int nkmain(const NkEntryState& etat) {
                 if (resultat == vr::Resultat::MauvaisOrdre) {
                     const auto* attendu = vr::NomPoste(plan.ordre[essai.etape]);
                     std::snprintf(refus, sizeof(refus), "Trop tot : %s d'abord", attendu);
-                    statut = refus;
+                    retour.Afficher(refus, true);
                     logger.Warnf("[VR14] Mauvais ordre. Poste attendu : %s\n", attendu);
-                } else if (resultat == vr::Resultat::SechageEnCours) {
-                    statut = "Attendez la fin du sechage";
                 } else if (essai.etape != avant) {
                     vr::PoserObjet(plan, essai, 0, p);
                     tenu = -1;
-                    statut = resultat == vr::Resultat::Termine ? "Essai termine" : "Poste valide";
+                    retour = {};
                     if (resultat == vr::Resultat::Termine) JournalEssai(essai);
-                } else {
-                    statut = "Essai termine | F10 pour recommencer";
                 }
             }
         }
@@ -441,7 +477,7 @@ int nkmain(const NkEntryState& etat) {
         }
         const auto maintenant = xr::NkXrSession::Now();
         if (vr::Avancer(essai, float(double(maintenant - precedent) / 1e9))) {
-            statut = "Sechage termine";
+            retour.Afficher("Sechage termine : reprenez le tee-shirt");
             if (son.IsValid()) {
                 VoiceParams param;
                 param.source3d.positional = true;
@@ -482,9 +518,12 @@ int nkmain(const NkEntryState& etat) {
         if (vuesOk && dimensions.x && dimensions.y && rendu->BeginFrame()) {
             const float demi = float(dimensions.x) * 0.5f;
             if (auto* dessin = rendu->GetRender2D()) {
+                char consigne[96]{};
+                vr::panneau::Guider(plan, essai, tete, selection, tenu, consigne);
                 for (int i = 0; i < xr::NK_XR_EYE_COUNT; ++i) {
                     Oeil oeil{vues[i], {i * demi, 0, demi, float(dimensions.y)}, *dessin, rendu->GetTextRenderer()};
-                    Dessiner(oeil, plan, essai, selection, tenu, positionTenue, statut);
+                    Dessiner(oeil, plan, essai, selection, tenu, positionTenue,
+                             retour.texte ? retour.texte : consigne, retour.erreur);
                 }
                 ++images;
             }

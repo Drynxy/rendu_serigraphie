@@ -31,7 +31,13 @@ py -m Jenga build --target AtelierSerigraphie --config Debug --no-daemon
 
 ## Faire un essai
 
-À l’entrée, regarder le mur du fond au-dessus des postes. Le panneau bleu indique les touches de sélection, de prise et de déplacement. La dernière ligne affiche le retour de l’atelier. Pour vérifier la lecture en stéréo, comparer les deux vues à l’entrée, puis rejoindre chaque poste avec les touches 6 à 9 et regarder vers le panneau.
+La dernière ligne du panneau indique la prochaine action. Avec le tee-shirt en main, elle propose une touche de déplacement (6 à 9), puis la touche de validation (F1 à F4) une fois à portée. En cas de refus, un message sur fond rouge explique le problème pendant trois secondes, puis la consigne revient. Une nouvelle sélection ou un déplacement vers un poste peut l’effacer plus tôt.
+
+Pour tester un refus d’ordre, prendre le tee-shirt avec **E**, rejoindre l’encrage avec **7** et appuyer sur **F2** avant la préparation. Le panneau doit rappeler la préparation, conserver **0/4** et ajouter une erreur. Rejoindre ensuite la préparation avec **6** et valider avec **F1**.
+
+À l’entrée, regarder le mur du fond au-dessus des postes. Le panneau affiche le nombre d’étapes terminées sur quatre, le temps écoulé et les erreurs d’ordre. Les lignes suivent l’ordre de `data/atelier.txt`. Le vert indique « OK », l’orange désigne le poste actif et le gris les postes en attente. La dernière ligne affiche le retour de l’atelier.
+
+Pour vérifier la progression, sauvegarder avec **F5** pendant le séchage, puis recharger avec **F9**. Le compteur doit rester à **2/4** pendant le décompte, passer à **3/4** à la fin du séchage et atteindre **4/4** après le contrôle. **F10** ramène le panneau à **0/4**.
 
 Avec la rangée de chiffres du clavier, appuyer sur **6** pour rejoindre la préparation, **7** pour l’encrage, **8** pour le séchage, **9** pour le contrôle et **0** pour revenir à l’entrée. On arrive à 80 cm du centre du poste, sans rotation automatique. Regarder vers le poste avec la souris si nécessaire. Le déplacement conserve l’objet en main. Les touches F1 à F4 restent nécessaires pour effectuer les étapes.
 
