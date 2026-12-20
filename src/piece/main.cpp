@@ -1,4 +1,5 @@
 #include "piece.h"
+#include "../interface/panneau.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowConfig.h"
@@ -168,6 +169,53 @@ struct Oeil {
             for (int i = 0; i < 8; ++i) if (!(i & bit)) Ligne(coins[i], coins[i | bit], couleur, 2);
     }
 
+    void LignePanneau(float hauteur, float tailleMetres, const char* message) {
+        if (!texte || !message || !*message) return;
+        using namespace vr14::panneau;
+        const auto centre = VersOeil(vue, {Centre, hauteur, Z});
+        if (centre.z >= -0.12f) return;
+        auto milieu = Projeter(vue, panneau, centre);
+        const float focale = panneau.w / (math::NkTan(vue.fov.angleRight) - math::NkTan(vue.fov.angleLeft));
+        const float echelle = focale / -centre.z;
+        const auto police = texte->GetDefaultFont();
+        // Restreindre le texte à la partie visible de la ligne du panneau.
+        const auto a = VersOeil(vue, {Centre - DemiLargeur + 0.15f, hauteur, Z});
+        const auto b = VersOeil(vue, {Centre + DemiLargeur - 0.15f, hauteur, Z});
+        const float gauche = a.z < -0.12f ? Projeter(vue, panneau, a).x : panneau.x;
+        const float droite = b.z < -0.12f ? Projeter(vue, panneau, b).x : panneau.x + panneau.w;
+        const float debut = gauche < panneau.x + 8 ? panneau.x + 8 : gauche;
+        const float fin = droite > panneau.x + panneau.w - 8 ? panneau.x + panneau.w - 8 : droite;
+        if (fin <= debut) return;
+        const float disponible = fin - debut;
+        float taille = tailleMetres * echelle;
+        if (taille > 30) taille = 30;
+        const float largeur = texte->CalcTextWidth(message, police, taille);
+        if (largeur > disponible) taille *= disponible / largeur;
+        if (taille < 9) return;
+        const float demi = texte->CalcTextWidth(message, police, taille) * 0.5f;
+        if (milieu.x - demi < debut) milieu.x = debut + demi;
+        if (milieu.x + demi > fin) milieu.x = fin - demi;
+        const float y = milieu.y - taille * 0.5f;
+        // Ne jamais écrire dans la vue de l'autre œil.
+        if (milieu.x - demi < panneau.x + 2 || milieu.x + demi > panneau.x + panneau.w - 2 ||
+            y < panneau.y || y + taille * 1.25f > panneau.y + panneau.h) return;
+        texte->DrawText({milieu.x - demi, y}, message, police, taille);
+    }
+
+    void PanneauAtelier(const char* statut) {
+        using namespace vr14::panneau;
+        if (vue.position.z <= Z) return;
+        Surface(Fond, {0.018f, 0.045f, 0.085f, 1});
+        Surface(Bandeau, {0.02f, 0.23f, 0.27f, 1});
+        Surface(Signal, {1, 0.68f, 0.18f, 1});
+        Surface(Separateur, {0.26f, 0.55f, 0.59f, 1});
+        Contour(Fond, {0.34f, 0.78f, 0.76f, 1});
+        LignePanneau(2.74f, 0.24f, "ATELIER DE SERIGRAPHIE");
+        LignePanneau(2.39f, 0.19f, "1-5  Choisir    E  Saisir ou poser");
+        LignePanneau(2.13f, 0.19f, "6-9  Postes     0  Entree");
+        LignePanneau(1.79f, 0.21f, statut);
+    }
+
     void Etiquette(vr::Point p, const char* libelle) {
         if (!texte) return;
         const auto local = VersOeil(vue, p);
@@ -226,6 +274,7 @@ void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int sele
         }
         if (i == selection) oeil.Etiquette({p.x, p.y + 0.16f, p.z}, plan.objets[i].nom);
     }
+    oeil.PanneauAtelier(statut);
     for (int p = 0; p < vr::NombrePostes; ++p) oeil.Etiquette({vr::Tables[p].centre.x, 1.24f, vr::Tables[p].centre.z}, Etiquettes[p]);
     if (essai.etape < vr::NombrePostes && essai.reste <= 0) {
         const auto p = vr::Tables[plan.ordre[essai.etape]].centre;
@@ -236,7 +285,6 @@ void Dessiner(Oeil& oeil, const vr::Plan& plan, const vr::Essai& essai, int sele
         std::snprintf(texte, sizeof(texte), "Sechage : %.1f s", double(essai.reste));
         oeil.Etiquette({vr::Tables[vr::Sechage].centre.x, 1.44f, vr::Tables[vr::Sechage].centre.z}, texte);
     }
-    oeil.Etiquette({2.5f, 2.0f, -3.55f}, statut);
     oeil.Etiquette({0.75f, 0.14f, -1.05f}, "1 m");
 }
 } // namespace
@@ -300,7 +348,7 @@ int nkmain(const NkEntryState& etat) {
     int selection = 0;
     int tenu = -1;
     vr::Point positionTenue{};
-    const char* statut = "6-9 postes | 0 entree | 1-5 objets | E saisir/poser";
+    const char* statut = "Choisissez le tee-shirt avec 1";
     char refus[64]{};
     vr::Point tete = vr::Entree;
     NkVec3f decalage{0, 0, 0};

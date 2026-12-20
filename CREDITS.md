@@ -10,3 +10,7 @@
 Free Code, le test des destinations et la documentation associée. Il a aussi aidé à reconstituer le journal de 23P012 à partir de Git et des relevés du simulateur.
 
 Le test automatique vérifie les coordonnées d’arrivée et l’absence de déplacement vertical. La relecture personnelle du calcul et l’essai au clavier restent à documenter par le membre concerné.
+
+## Semaine 3 — panneau de l’atelier
+
+Codex (OpenAI) a généré la géométrie du panneau dans `src/interface/panneau.h`, son intégration au rendu par œil dans `src/piece/main.cpp` et les indications de vérification du README. Le texte utilise la police par défaut de NKRenderer.

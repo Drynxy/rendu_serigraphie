@@ -1,0 +1,126 @@
+[2026-12-20 23:24:57.507] [INF] [default] [NkXrSession.cpp:72 in Create] -> [NKXR] Session creee - systeme : NKXR Simulator
+
+[2026-12-20 23:24:57.507] [INF] [default] [NkGpuPolicy.cpp:112 in ApplyPreContext] -> [NkRHI_GpuPolicy] api=DirectX 12 pref=Default vendor=Any adapterIndex=-1
+
+[2026-12-20 23:24:57.510] [INF] [default] [NkDirectX12Device.cpp:207 in Initialize] -> [NkRHI_DX12] DRED active (auto-breadcrumbs + page-fault)
+
+[2026-12-20 23:24:57.909] [INF] [default] [NkDirectX12Device.cpp:320 in Initialize] -> [NkRHI_DX12] Initialise (1278?712, 3 frames)
+
+[2026-12-20 23:24:57.909] [INF] [default] [NkDeviceFactory.cpp:133 in CreateForApi] -> [NkDeviceFactory] Device RHI cree: DirectX 12 | caps non disponibles
+
+[2026-12-20 23:24:57.909] [INF] [default] [NkDeviceFactory.cpp:376 in CreateAutoDetect] -> [NkDeviceFactory] CreateAutoDetect: API selectionnee = DirectX 12
+
+[2026-12-20 23:24:57.909] [INF] [default] [NkRendererImpl.cpp:83 in Initialize] -> [NkRendererImpl] Initialize start (api=5)
+
+[2026-12-20 23:24:57.909] [INF] [default] [NkRendererImpl.cpp:128 in Initialize] -> [NkRendererImpl] framesInFlight config=2 -> 3 (profondeur REELLE du device : les rings doivent la suivre, sinon deux frames consecutives partagent un slot)
+
+[2026-12-20 23:24:57.909] [INF] [default] [NkRendererImpl.cpp:150 in Initialize] -> [NkRendererImpl] FPS cap = 0 (0=vsync gere le rythme, env NK_FPS_CAP)
+
+[2026-12-20 23:24:57.909] [INF] [default] [NkRendererImpl.cpp:157 in Initialize] -> [NkRendererImpl]  step 0: InitRHI
+
+[2026-12-20 23:24:57.911] [INF] [default] [NkRendererImpl.cpp:162 in Initialize] -> [NkRendererImpl]  step 1: NkResources::Init
+
+[2026-12-20 23:24:57.911] [INF] [default] [NkResources.cpp:27 in Init] -> [NkResources]   1.a CreateDefaultTextures...
+
+[2026-12-20 23:24:57.911] [INF] [default] [NkResources.cpp:122 in CreateDefaultTextures] -> [NkResources]      White1x1...
+
+[2026-12-20 23:24:57.917] [INF] [default] [NkResources.cpp:124 in CreateDefaultTextures] -> [NkResources]      Black1x1...
+
+[2026-12-20 23:24:57.921] [INF] [default] [NkResources.cpp:126 in CreateDefaultTextures] -> [NkResources]      Normal1x1...
+
+[2026-12-20 23:24:57.923] [INF] [default] [NkResources.cpp:128 in CreateDefaultTextures] -> [NkResources]      Magenta1x1...
+
+[2026-12-20 23:24:57.926] [INF] [default] [NkResources.cpp:130 in CreateDefaultTextures] -> [NkResources]      Gray1x1...
+
+[2026-12-20 23:24:57.928] [INF] [default] [NkResources.cpp:132 in CreateDefaultTextures] -> [NkResources]      defaults done
+
+[2026-12-20 23:24:57.928] [INF] [default] [NkResources.cpp:32 in Init] -> [NkResources]   1.b CreateDefaultSamplers...
+
+[2026-12-20 23:24:57.928] [INF] [default] [NkResources.cpp:37 in Init] -> [NkResources]   1.c CreateStandardLayouts...
+
+[2026-12-20 23:24:57.928] [INF] [default] [NkResources.cpp:44 in Init] -> [NkResources]   1.d Init done
+
+[2026-12-20 23:24:57.929] [INF] [default] [NkRendererImpl.cpp:168 in Initialize] -> [NkRendererImpl]  step 2: NkShaderLibrary::Init
+
+[2026-12-20 23:24:57.929] [INF] [default] [NkRendererImpl.cpp:214 in Initialize] -> [NkRendererImpl]  step 3: NkRenderGraph::ctor
+
+[2026-12-20 23:24:57.929] [INF] [default] [NkRendererImpl.cpp:218 in Initialize] -> [NkRendererImpl]  step 4: NkTextureLibrary::Init
+
+[2026-12-20 23:24:57.929] [INF] [default] [NkRendererImpl.cpp:224 in Initialize] -> [NkRendererImpl]  step 5: NkMeshSystem::Init
+
+[2026-12-20 23:24:57.982] [INF] [default] [NkRendererImpl.cpp:230 in Initialize] -> [NkRendererImpl]  step 6: NkMaterialSystem::Init
+
+[2026-12-20 23:24:57.983] [INF] [default] [NkMaterialCollection.cpp:25 in Init] -> [NkMaterialCollection] Initialized (64 slots max, 1024 bytes UBO, 4 preset slots)
+
+[2026-12-20 23:24:57.983] [INF] [default] [NkMaterialLibrary.cpp:33 in Init] -> [NkMaterialLibrary] Initialized
+
+[2026-12-20 23:24:58.000] [INF] [default] [NkShaderLibrary.cpp:771 in LoadOrCompileVF] -> [NkShaderLibrary] 'Render2D' -> chemin NkSL (vrai dialecte) : D:/list/serigraphie_virtuel/rendu_serigraphie/Build/Bin/Debug-Windows/AtelierSerigraphie/Resources/NKRenderer/Shaders/Render2D/NkSL/render2d.vert.nksl
+
+[2026-12-20 23:24:58.002] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x48202f2f)
+
+[2026-12-20 23:24:58.012] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x48202f2f)
+
+[2026-12-20 23:24:58.013] [INF] [default] [NkShaderLibrary.cpp:594 in CompileVF] -> [CompileVF] 'Render2D' vsGlsl=1664 fsGlsl=9465 hlsl(vs=1664,fs=9465)
+
+[2026-12-20 23:24:58.043] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x43425844)
+
+[2026-12-20 23:25:03.409] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x43425844)
+
+[2026-12-20 23:25:03.627] [INF] [default] [NkShaderLibrary.cpp:771 in LoadOrCompileVF] -> [NkShaderLibrary] 'Glow2D' -> chemin NkSL (vrai dialecte) : D:/list/serigraphie_virtuel/rendu_serigraphie/Build/Bin/Debug-Windows/AtelierSerigraphie/Resources/NKRenderer/Shaders/Glow2D/NkSL/glow2d.vert.nksl
+
+[2026-12-20 23:25:03.629] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x48202f2f)
+
+[2026-12-20 23:25:03.631] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x48202f2f)
+
+[2026-12-20 23:25:03.632] [INF] [default] [NkShaderLibrary.cpp:594 in CompileVF] -> [CompileVF] 'Glow2D' vsGlsl=1597 fsGlsl=1726 hlsl(vs=1597,fs=1726)
+
+[2026-12-20 23:25:03.641] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x43425844)
+
+[2026-12-20 23:25:03.654] [INF] [default] [NkShaderConvert.cpp:1010 in Save] -> [ShaderCache] Warning: saving non-SPIRV data (magic=0x43425844)
+
+[2026-12-20 23:25:03.665] [INF] [default] [NkRendererImpl.cpp:310 in Initialize] -> [NkRendererImpl]  step10: InitTextRenderer
+
+[2026-12-20 23:25:03.666] [INF] [default] [NkFontEmbedded.cpp:20479 in AddToAtlas] -> [NkFontEmbedded] Police 'ProggyClean' chargee : 13px
+
+[2026-12-20 23:25:03.669] [INF] [default] [NkFontAtlas.cpp:803 in Build] -> [NkFontAtlas] Build():215 glyphes rasterises, atlas 512x512, 37 points non nuls
+
+[2026-12-20 23:25:03.676] [INF] [default] [NkRendererImpl.cpp:320 in Initialize] -> [NkRendererImpl]  step12: InitOverlay
+
+[2026-12-20 23:25:03.676] [INF] [default] [NkRendererImpl.cpp:341 in Initialize] -> [NkRendererImpl]  step16: BuildDefaultRenderGraph
+
+[2026-12-20 23:25:03.676] [INF] [default] [NkRendererImpl.cpp:345 in Initialize] -> [NkRendererImpl] Initialize done
+
+[2026-12-20 23:25:03.701] [INF] [default] [NkAudioBackends.cpp:325 in Initialize] -> [WASAPI] Format negocie : 48000 Hz, 2 canaux, Float32
+[2026-12-20 23:25:04.727] [INF] [default] [NkAudioBackends.cpp:343 in Initialize] -> [WASAPI] Buffer effectif : 1056 frames
+[2026-12-20 23:25:04.727] [INF] [default] [NkAudioBackends.cpp:370 in Initialize] -> [WASAPI] Initialize OK
+[2026-12-20 23:25:04.727] [INF] [default] [NkAudioEngineCore.cpp:892 in Initialize] -> [AudioEngine] device reel : 48000 Hz, 2 canaux, 1056 frames/callback (mixBuffer=2112)
+[2026-12-20 23:25:04.738] [INF] [default] [NkDirectX12Device.cpp:623 in ResizeSwapchain] -> [NkRHI_DX12] ResizeSwapchain ENTRY 1278?712 (cur 1278?712) deviceRemovedReason=0x0
+
+[2026-12-20 23:25:04.742] [INF] [default] [NkRendererImpl.cpp:627 in RebuildRenderGraph] -> [NkRendererImpl] RebuildRenderGraph #1
+
+[2026-12-20 23:25:04.746] [INF] [default] [NkRenderGraph.cpp:565 in Execute] -> [NkRenderGraph] Execute frame=1 : passes=1 swap=1278x712
+
+[2026-12-20 23:25:04.746] [INF] [default] [NkRenderGraph.cpp:601 in Execute] -> [NkRenderGraph]   pass 'Overlay2D' enabled=true hasExecute=true colors=1 hasDepth=false
+
+[2026-12-20 23:25:04.761] [INF] [default] [NkRenderGraph.cpp:565 in Execute] -> [NkRenderGraph] Execute frame=2 : passes=1 swap=1278x712
+
+[2026-12-20 23:25:04.762] [INF] [default] [NkRenderGraph.cpp:601 in Execute] -> [NkRenderGraph]   pass 'Overlay2D' enabled=true hasExecute=true colors=1 hasDepth=false
+
+[2026-12-20 23:25:04.766] [INF] [default] [NkRenderGraph.cpp:565 in Execute] -> [NkRenderGraph] Execute frame=3 : passes=1 swap=1278x712
+
+[2026-12-20 23:25:04.766] [INF] [default] [NkRenderGraph.cpp:601 in Execute] -> [NkRenderGraph]   pass 'Overlay2D' enabled=true hasExecute=true colors=1 hasDepth=false
+
+[2026-12-20 23:25:06.743] [INF] [default] [main.cpp:489 in nkmain] -> [VR14] backend=DirectX 12 prediction=1 images=120 moyenne_ms=16.715 echecs_EndFrame=0
+
+[2026-12-20 23:25:06.776] [INF] [default] [NkDirectX12Device.cpp:2171 in DestroyPipeline] -> [NkRHI_DX12] DestroyPipeline id=340 pso=0x1dcaf45a3e0 name='2D_Alpha' (release differe fence=121)
+
+[2026-12-20 23:25:06.776] [INF] [default] [NkDirectX12Device.cpp:2171 in DestroyPipeline] -> [NkRHI_DX12] DestroyPipeline id=341 pso=0x1dcaf45b0e0 name='2D_Add' (release differe fence=121)
+
+[2026-12-20 23:25:06.776] [INF] [default] [NkDirectX12Device.cpp:2171 in DestroyPipeline] -> [NkRHI_DX12] DestroyPipeline id=342 pso=0x1dcaf3a5150 name='2D_Opaque' (release differe fence=121)
+
+[2026-12-20 23:25:06.776] [INF] [default] [NkDirectX12Device.cpp:2171 in DestroyPipeline] -> [NkRHI_DX12] DestroyPipeline id=344 pso=0x1dcb4f563f0 name='2D_Glow' (release differe fence=121)
+
+[2026-12-20 23:25:06.777] [INF] [default] [NkMaterialLibrary.cpp:45 in Shutdown] -> [NkMaterialLibrary] Shutdown
+
+[2026-12-20 23:25:06.794] [INF] [default] [NkDirectX12Device.cpp:673 in Shutdown] -> [NkRHI_DX12] Shutdown
+

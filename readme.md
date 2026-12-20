@@ -31,6 +31,8 @@ py -m Jenga build --target AtelierSerigraphie --config Debug --no-daemon
 
 ## Faire un essai
 
+À l’entrée, regarder le mur du fond au-dessus des postes. Le panneau bleu indique les touches de sélection, de prise et de déplacement. La dernière ligne affiche le retour de l’atelier. Pour vérifier la lecture en stéréo, comparer les deux vues à l’entrée, puis rejoindre chaque poste avec les touches 6 à 9 et regarder vers le panneau.
+
 Avec la rangée de chiffres du clavier, appuyer sur **6** pour rejoindre la préparation, **7** pour l’encrage, **8** pour le séchage, **9** pour le contrôle et **0** pour revenir à l’entrée. On arrive à 80 cm du centre du poste, sans rotation automatique. Regarder vers le poste avec la souris si nécessaire. Le déplacement conserve l’objet en main. Les touches F1 à F4 restent nécessaires pour effectuer les étapes.
 
 - Se déplacer avec les commandes du simulateur NKXR, notamment WASD ou ZQSD, et regarder avec la souris selon la capture de la fenêtre.
