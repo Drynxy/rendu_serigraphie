@@ -1,0 +1,16 @@
+{
+  "config": "Debug",
+  "phase": "validation",
+  "paires": 2,
+  "images": 60,
+  "chauffe": 12,
+  "date": "2026-12-27T23:39:08.151135+01:00",
+  "machine": "DESKTOP-LGPBUGQ",
+  "systeme": "Windows-11-10.0.26300-SP0",
+  "ipd_mm": 64,
+  "prediction": true,
+  "backend_demande": "auto",
+  "backend": "DirectX 12",
+  "largeur_oeil": 639.0,
+  "hauteur_oeil": 712
+}

@@ -1,5 +1,6 @@
 #include "piece.h"
 #include "../interface/panneau.h"
+#include "../interface/son_sechoir.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowConfig.h"
@@ -169,54 +170,50 @@ struct Oeil {
             for (int i = 0; i < 8; ++i) if (!(i & bit)) Ligne(coins[i], coins[i | bit], couleur, 2);
     }
 
-    void LignePanneau(float hauteur, float tailleMetres, const char* message) {
-        if (!texte || !message || !*message) return;
-        using namespace vr14::panneau;
-        const auto centre = VersOeil(vue, {Centre, hauteur, Z});
-        if (centre.z >= -0.12f) return;
-        auto milieu = Projeter(vue, panneau, centre);
-        const float focale = panneau.w / (math::NkTan(vue.fov.angleRight) - math::NkTan(vue.fov.angleLeft));
-        const float echelle = focale / -centre.z;
-        const auto police = texte->GetDefaultFont();
-        // Restreindre le texte à la partie visible de la ligne du panneau.
-        const auto a = VersOeil(vue, {Centre - DemiLargeur + 0.15f, hauteur, Z});
-        const auto b = VersOeil(vue, {Centre + DemiLargeur - 0.15f, hauteur, Z});
-        const float gauche = a.z < -0.12f ? Projeter(vue, panneau, a).x : panneau.x;
-        const float droite = b.z < -0.12f ? Projeter(vue, panneau, b).x : panneau.x + panneau.w;
-        const float debut = gauche < panneau.x + 8 ? panneau.x + 8 : gauche;
-        const float fin = droite > panneau.x + panneau.w - 8 ? panneau.x + panneau.w - 8 : droite;
-        if (fin <= debut) return;
-        const float disponible = fin - debut;
-        float taille = tailleMetres * echelle;
-        if (taille > 30) taille = 30;
-        const float largeur = texte->CalcTextWidth(message, police, taille);
-        if (largeur > disponible) taille *= disponible / largeur;
-        if (taille < 9) return;
-        const float demi = texte->CalcTextWidth(message, police, taille) * 0.5f;
-        if (milieu.x - demi < debut) milieu.x = debut + demi;
-        if (milieu.x + demi > fin) milieu.x = fin - demi;
-        const float y = milieu.y - taille * 0.5f;
-        // Ne jamais écrire dans la vue de l'autre œil.
-        if (milieu.x - demi < panneau.x + 2 || milieu.x + demi > panneau.x + panneau.w - 2 ||
-            y < panneau.y || y + taille * 1.25f > panneau.y + panneau.h) return;
-        texte->DrawText({milieu.x - demi, y}, message, police, taille);
-    }
-
     void PanneauAtelier(const vr::Plan& plan, const vr::Essai& essai, const char* statut, bool erreur) {
         using namespace vr14::panneau;
-        if (vue.position.z <= Z) return;
-        Surface(Fond, {0.018f, 0.045f, 0.085f, 1});
-        Surface(Bandeau, {0.02f, 0.23f, 0.27f, 1});
-        Surface(Signal, {1, 0.68f, 0.18f, 1});
-        Surface(Separateur, {0.26f, 0.55f, 0.59f, 1});
-        Contour(Fond, {0.34f, 0.78f, 0.76f, 1});
+        if (!texte || vue.position.z <= Z) return;
+        // Projeter l'ancrage mural par œil. Garder les lignes horizontales même
+        // lorsque le mur est vu de biais et réduire le format près des postes.
+        const auto centre = VersOeil(vue, {Centre, (Haut + Bas) * 0.5f, Z});
+        if (centre.z >= -0.12f) return;
+        const auto pixel = Projeter(vue, panneau, centre);
+        const float focale = panneau.w / (math::NkTan(vue.fov.angleRight) - math::NkTan(vue.fov.angleLeft));
+        const float largeurMur = 2 * DemiLargeur * focale / -centre.z;
+        const float marge = 0.035f * panneau.w;
+        const float limite = panneau.w - 2 * marge;
+        const float largeur = largeurMur < limite ? largeurMur : limite;
+        const float pas = largeur * 0.068f < panneau.h * 0.075f ? largeur * 0.068f : panneau.h * 0.075f;
+        const float hauteur = 6 * pas;
+        if (pas < 15 || pixel.x + largeurMur / 2 <= panneau.x ||
+            pixel.x - largeurMur / 2 >= panneau.x + panneau.w ||
+            pixel.y + largeurMur * 0.21f <= panneau.y || pixel.y - hauteur / 2 >= panneau.y + panneau.h) return;
+        float x = pixel.x - largeur / 2;
+        float y = pixel.y - hauteur / 2;
+        if (x < panneau.x + marge) x = panneau.x + marge;
+        if (x + largeur > panneau.x + panneau.w - marge) x = panneau.x + panneau.w - marge - largeur;
+        if (y < panneau.y + marge) y = panneau.y + marge;
+        if (y + hauteur > panneau.y + panneau.h - marge) y = panneau.y + panneau.h - marge - hauteur;
+        const auto police = texte->GetDefaultFont();
+        dessin.FillRect({x - 2, y - 2, largeur + 4, hauteur + 4}, {0.02f, 0.05f, 0.09f, 1});
+        const auto ligne = [&](int index, const char* message, NkVec4f couleur) {
+            const float haut = y + index * pas;
+            dessin.FillRect({x, haut + 1, largeur, pas - 2}, couleur);
+            float taille = pas * 0.68f;
+            const float disponible = largeur - 24;
+            const float mesure = texte->CalcTextWidth(message, police, taille);
+            if (mesure > disponible) taille *= disponible / mesure;
+            const float longueur = texte->CalcTextWidth(message, police, taille);
+            // DrawText attend la ligne de base, et non le haut des lettres.
+            const float base = haut + pas * 0.5f + taille * 0.27f;
+            texte->DrawText({x + (largeur - longueur) / 2, base}, message, police, taille);
+        };
         const auto progression = LireProgression(essai);
-        char ligne[96]{};
-        std::snprintf(ligne, sizeof(ligne), "SERIGRAPHIE   %d/%d   |   %.0f s   |   Erreurs : %d",
+        char contenu[96]{};
+        std::snprintf(contenu, sizeof(contenu), "SERIGRAPHIE  %d/%d | %.0f s | Erreurs : %d",
                       progression.validees, vr::NombrePostes, double(essai.secondes), essai.erreurs);
-        LignePanneau(3.0f, 0.19f, ligne);
+        ligne(0, contenu, {0.02f, 0.23f, 0.27f, 1});
         for (int i = 0; i < vr::NombrePostes; ++i) {
-            const float y = 2.73f - 0.25f * i;
             const auto etat = progression.lignes[i];
             const auto* poste = Etiquettes[plan.ordre[i]];
             const bool active = etat == EtatLigne::Active;
@@ -224,16 +221,14 @@ struct Oeil {
             const NkVec4f fond = active ? NkVec4f{0.55f, 0.22f, 0.025f, 1} :
                                  validee ? NkVec4f{0.025f, 0.30f, 0.20f, 1} :
                                            NkVec4f{0.055f, 0.10f, 0.16f, 1};
-            Surface(Rectangle(0.66f, y - 0.115f, 4.30f, y + 0.115f), fond);
             if (active && essai.reste > 0)
-                std::snprintf(ligne, sizeof(ligne), "%d. %s  |  %.1f s restantes", i + 1, poste, double(essai.reste));
+                std::snprintf(contenu, sizeof(contenu), "%d. %s | %.1f s restantes", i + 1, poste, double(essai.reste));
             else
-                std::snprintf(ligne, sizeof(ligne), "%d. %s  |  %s", i + 1, poste,
+                std::snprintf(contenu, sizeof(contenu), "%d. %s | %s", i + 1, poste,
                               validee ? "OK" : active ? "A FAIRE" : "En attente");
-            LignePanneau(y, 0.185f, ligne);
+            ligne(i + 1, contenu, fond);
         }
-        if (erreur) Surface(Rectangle(0.66f, Bas, 4.30f, 1.84f), {0.49f, 0.045f, 0.045f, 1});
-        LignePanneau(1.72f, 0.18f, statut);
+        ligne(5, statut, erreur ? NkVec4f{0.49f, 0.045f, 0.045f, 1} : NkVec4f{0.025f, 0.12f, 0.19f, 1});
     }
 
     void Etiquette(vr::Point p, const char* libelle) {
@@ -247,7 +242,7 @@ struct Oeil {
         if (x < panneau.x + 4 || x + largeur > panneau.x + panneau.w - 4 ||
             pixel.y < panneau.y + 4 || pixel.y + 19 > panneau.y + panneau.h) return;
         dessin.FillRect({x - 3, pixel.y - 1, largeur + 6, 19}, {0.05f, 0.08f, 0.13f, 0.95f});
-        texte->DrawText({x, pixel.y}, libelle, police, 14);
+        texte->DrawText({x, pixel.y + 12}, libelle, police, 14);
     }
 };
 
@@ -320,9 +315,24 @@ int nkmain(const NkEntryState& etat) {
         return 1;
     }
     bool prediction = true;
+    bool mono = false, stereo = false;
     float ipd = 0.064f;
-    uint64 limite = 0;
+    uint64 limite = 0, chauffe = 120;
+    bool benchmark = false;
+    struct Mesure { double cpuMs, totalMs; };
+    constexpr uint64 capacite = 20000;
+    static Mesure mesures[capacite];
     for (usize i = 0; i < etat.args.Size(); ++i) {
+        if (etat.args[i] == "--test-son") return vr::TesterSonSechoir();
+        if (etat.args[i] == "--benchmark") benchmark = true;
+        if (etat.args[i] == "--chauffe") {
+            unsigned long long n = 0;
+            char extra = 0;
+            if (++i >= etat.args.Size() || std::sscanf(etat.args[i].CStr(), "%llu%c", &n, &extra) != 1 || n > capacite) return 2;
+            chauffe = n;
+        }
+        if (etat.args[i] == "--mono") mono = true;
+        if (etat.args[i] == "--stereo") stereo = true;
         if (etat.args[i] == "--sans-prediction") prediction = false;
         if (i + 1 < etat.args.Size() && etat.args[i] == "--images") etat.args[i + 1].ToUInt64(limite);
         if (i + 1 < etat.args.Size() && etat.args[i] == "--ipd") {
@@ -331,8 +341,18 @@ int nkmain(const NkEntryState& etat) {
             ipd = mm / 1000;
         }
     }
+    if (benchmark) {
+        if (!limite || limite > capacite) return 2;
+        limite += chauffe;
+    }
+    if (mono && stereo) {
+        logger.Errorf("[VR14] Choisir --mono ou --stereo, pas les deux.\n");
+        return 2;
+    }
+    // Les deux poses XR restent nécessaires au suivi de la tête et au son.
+    const int vuesDessinees = mono ? 1 : xr::NK_XR_EYE_COUNT;
     NkWindowConfig config;
-    config.title = "VR-14 | Atelier de serigraphie";
+    config.title = mono ? "VR-14 | Atelier de serigraphie (mono)" : "VR-14 | Atelier de serigraphie (stereo)";
     config.width = 1280;
     config.height = 720;
     config.centered = true;
@@ -342,6 +362,7 @@ int nkmain(const NkEntryState& etat) {
     xr::NkXrSessionDesc desc;
     desc.window = &fenetre;
     desc.ipdMeters = ipd;
+    if (benchmark) desc.simulator.poseFixed = true;
     desc.simulator.position = {vr::Entree.x, vr::Entree.y, vr::Entree.z};
     auto* session = xr::NkXrSession::Create(desc);
     if (!session) return 4;
@@ -360,7 +381,10 @@ int nkmain(const NkEntryState& etat) {
 
     using namespace nkentseu::audio;
     auto& audio = AudioEngine::Instance();
-    const bool audioActif = audio.Initialize(AudioEngineConfig{});
+    AudioEngineConfig configSon{};
+    configSon.channels = 2;
+    const bool audioActif = audio.Initialize(configSon);
+    bool signalEnAttente = false;
     AudioSample son = audioActif ? AudioLoader::Load("data/sechage.wav") : AudioSample{};
     if (!son.IsValid()) logger.Warnf("[VR14] Le signal de sechage n'est pas disponible.\n");
     vr::Essai essai;
@@ -380,6 +404,8 @@ int nkmain(const NkEntryState& etat) {
     auto precedent = xr::NkXrSession::Now();
     const auto debut = precedent;
     while (ouvert && fenetre.IsOpen() && (!limite || images < limite)) {
+        const auto debutImage = benchmark ? xr::NkXrSession::Now() : 0;
+        double cpuMs = 0;
         retour.Actualiser(float(double(xr::NkXrSession::Now() - precedent) / 1e9));
         NkEvent* evenement = nullptr;
         while (NkEvents().PollEvent(evenement)) {
@@ -390,6 +416,10 @@ int nkmain(const NkEntryState& etat) {
             const auto* touche = evenement->As<NkKeyPressEvent>();
             if (!touche) continue;
             const auto key = touche->GetKey();
+            if (benchmark) {
+                if (key == NkKey::NK_ESCAPE) ouvert = false;
+                continue;
+            }
             const int cible = int(key) - int(NkKey::NK_NUM6);
             if (key == NkKey::NK_NUM0) destination = -1;
             else if (cible >= 0 && cible < vr::NombrePostes) destination = cible;
@@ -408,11 +438,15 @@ int nkmain(const NkEntryState& etat) {
             }
             if (key == NkKey::NK_F9) {
                 const bool charge = LireFichier(Etat, donnees, sizeof(donnees)) && vr::LireEtat(plan, donnees, essai);
-                if (charge) tenu = -1;
+                if (charge) {
+                    tenu = -1;
+                    signalEnAttente = false;
+                }
                 retour.Afficher(charge ? "Essai recharge" : "Sauvegarde absente ou invalide", !charge);
             }
             if (key == NkKey::NK_F10) {
                 vr::Commencer(plan, essai);
+                signalEnAttente = false;
                 tenu = -1;
                 selection = 0;
                 retour = {};
@@ -478,14 +512,7 @@ int nkmain(const NkEntryState& etat) {
         const auto maintenant = xr::NkXrSession::Now();
         if (vr::Avancer(essai, float(double(maintenant - precedent) / 1e9))) {
             retour.Afficher("Sechage termine : reprenez le tee-shirt");
-            if (son.IsValid()) {
-                VoiceParams param;
-                param.source3d.positional = true;
-                param.source3d.position[0] = vr::Tables[vr::Sechage].centre.x;
-                param.source3d.position[1] = vr::Tables[vr::Sechage].centre.y;
-                param.source3d.position[2] = vr::Tables[vr::Sechage].centre.z;
-                audio.Play(son, param);
-            }
+            signalEnAttente = son.IsValid();
         }
         precedent = maintenant;
         const auto imagesAvant = images;
@@ -510,21 +537,37 @@ int nkmain(const NkEntryState& etat) {
             const auto avant = vues[0].orientation * NkVec3f{0, 0, -1};
             if (audioActif) {
                 audio.SetListenerPosition(p.x, p.y, p.z);
-                audio.SetListenerOrientation(avant.x, avant.y, avant.z, 0, 1, 0);
+                const auto haut = vues[0].orientation * NkVec3f{0, 1, 0};
+                audio.SetListenerOrientation(avant.x, avant.y, avant.z, haut.x, haut.y, haut.z);
+                // Attendre une pose valide, téléportation comprise, avant la lecture.
+                if (signalEnAttente) {
+                    signalEnAttente = false;
+                    if (!audio.Play(son, vr::SignalSechoir()).IsValid())
+                        logger.Warnf("[VR14] Lecture du signal de sechage impossible.\n");
+                }
             }
             if (tenu >= 0) positionTenue = {p.x + avant.x * 0.65f, p.y - 0.30f, p.z + avant.z * 0.65f};
         }
         const auto dimensions = fenetre.GetSize();
+        if (benchmark && images && (dimensions.x != init.width || dimensions.y != init.height))
+            ouvert = false;
         if (vuesOk && dimensions.x && dimensions.y && rendu->BeginFrame()) {
             const float demi = float(dimensions.x) * 0.5f;
             if (auto* dessin = rendu->GetRender2D()) {
+                const auto debutVues = benchmark ? xr::NkXrSession::Now() : 0;
                 char consigne[96]{};
                 vr::panneau::Guider(plan, essai, tete, selection, tenu, consigne);
-                for (int i = 0; i < xr::NK_XR_EYE_COUNT; ++i) {
+                // Même surface par œil dans les deux modes, sans dupliquer la vue gauche.
+                if (mono) dessin->FillRect({demi, 0, demi, float(dimensions.y)}, {0, 0, 0, 1});
+                if (!benchmark && images == 0)
+                    logger.Infof("[VR14] mode=%s vues=%d largeur_oeil=%.1f hauteur_oeil=%d\n",
+                                 mono ? "mono" : "stereo", vuesDessinees, double(demi), int(dimensions.y));
+                for (int i = 0; i < vuesDessinees; ++i) {
                     Oeil oeil{vues[i], {i * demi, 0, demi, float(dimensions.y)}, *dessin, rendu->GetTextRenderer()};
                     Dessiner(oeil, plan, essai, selection, tenu, positionTenue,
                              retour.texte ? retour.texte : consigne, retour.erreur);
                 }
+                if (benchmark) cpuMs = double(xr::NkXrSession::Now() - debutVues) / 1e6;
                 ++images;
             }
             rendu->Present();
@@ -533,17 +576,29 @@ int nkmain(const NkEntryState& etat) {
         xr::NkXrFrameEndInfo fin{};
         fin.displayTime = frame.predictedDisplayTime;
         if (!session->EndFrame(fin)) ++echecsXr;
+        if (benchmark && images != imagesAvant && images > chauffe)
+            mesures[imagesAvant - chauffe] = {cpuMs, double(xr::NkXrSession::Now() - debutImage) / 1e6};
         if (images != imagesAvant) sansImage = 0;
         else if (limite && ++sansImage >= 180) break;
     }
-    if (images) logger.Infof("[VR14] backend=%s prediction=%d images=%llu moyenne_ms=%.3f echecs_EndFrame=%llu\n",
+    // Sortie différée pour que le formatage et les écritures restent hors mesure.
+    if (benchmark && images == limite && ouvert && !echecsXr) {
+        std::printf("S4_META;%s;%s;%d;%d;%d;%d;%llu\n", mono ? "mono" : "stereo",
+                    NkGraphicsApiName(init.api), vuesDessinees, int(init.width), int(init.height),
+                    int(prediction), (unsigned long long)chauffe);
+        for (uint64 i = 0; i < images - chauffe; ++i)
+            std::printf("S4_FRAME;%llu;%.6f;%.6f\n", (unsigned long long)(i + 1),
+                        mesures[i].cpuMs, mesures[i].totalMs);
+        std::fflush(stdout);
+    }
+    if (images && !benchmark) logger.Infof("[VR14] backend=%s prediction=%d images=%llu moyenne_ms=%.3f echecs_EndFrame=%llu mode=%s\n",
                              NkGraphicsApiName(init.api), int(prediction), (unsigned long long)images,
                              double(xr::NkXrSession::Now() - debut) / 1e6 / double(images),
-                             (unsigned long long)echecsXr);
+                             (unsigned long long)echecsXr, mono ? "mono" : "stereo");
     if (audioActif) audio.Shutdown();
     if (son.IsValid()) AudioLoader::Free(son);
     xr::NkXrSession::Destroy(session);
     NkRenderer::Destroy(rendu);
     NkDeviceFactory::Destroy(device);
-    return images && !echecsXr && (!limite || images == limite) ? 0 : 6;
+    return (!benchmark || ouvert) && images && !echecsXr && (!limite || images == limite) ? 0 : 6;
 }

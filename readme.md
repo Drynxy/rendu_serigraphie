@@ -29,7 +29,47 @@ py -m Jenga build --target AtelierSerigraphie --config Debug --no-daemon
 
 `data/atelier.txt` liste les cinq objets. Chaque fichier `data/objets/*.objet` décrit un modèle : son nom, sa position dans la pièce et ses volumes. Chaque volume donne trois coordonnées relatives au centre de l’objet, puis trois dimensions, en mètres.
 
+## Vérifier le signal du séchoir
+
+Depuis la racine, lancer `& .\Build\Bin\Debug-Windows\AtelierSerigraphie\AtelierSerigraphie.exe --test-son` dans PowerShell. Ce diagnostic suspend la sortie de l’application et mesure le mixage stéréo de NKAudio. Il vérifie que le signal diminue avec la distance et change de côté après un demi-tour. Le code de sortie vaut 0 si ces contrôles passent.
+
+Pour une vérification à l’oreille, lancer le séchage avec **F3**, puis rejoindre le poste d’encrage avec **7** en regardant vers le mur du fond. Le signal doit venir de la droite, une seule fois à la fin du minuteur. Refaire l’essai en regardant vers l’entrée pour entendre le signal à gauche.
+
+## Rendu mono et stéréo
+
+Depuis la racine du projet, après compilation en Debug, lancer les deux essais dans PowerShell.
+
+```powershell
+$atelier = '.\Build\Bin\Debug-Windows\AtelierSerigraphie\AtelierSerigraphie.exe'
+& $atelier --mono --images 120 --ipd 64
+& $atelier --stereo --images 120 --ipd 64
+```
+
+Sans option, le rendu reste stéréo. Avec `--mono`, seule la vue gauche est dessinée et la moitié droite reste noire. Les deux modes conservent la même fenêtre et la même taille par œil. La position de la tête et du son dépend toujours des deux poses XR. Les options sont incompatibles entre elles.
+
+Le journal indique le mode, le nombre de vues dessinées et leurs dimensions initiales. Vérifier que ces dimensions et le backend sont identiques avant de comparer les essais. Le temps moyen inclut la présentation des images et la synchronisation verticale. Ces lancements courts servent à vérifier les modes.
+
+## Mesures automatisées de la semaine 4
+
+Après compilation, lancer depuis la racine avec Python 3. Le premier exemple vérifie le fonctionnement. Les deux suivants correspondent aux campagnes de référence et après optimisation.
+
+```powershell
+py scripts/benchmark_s4.py --phase validation --paires 2 --chauffe 12 --images 60
+py scripts/benchmark_s4.py --phase avant
+py scripts/benchmark_s4.py --phase apres
+```
+
+La phase nomme le relevé. Elle ne change pas le code exécuté. Recompiler après optimisation et conserver le même environnement. Le script utilise Debug par défaut, ou Release avec `--config Release`. Ne pas redimensionner la fenêtre. Échap interrompt le passage.
+
+Chaque campagne lance cinq paires par défaut, en alternant le premier mode. Chaque passage fixe la pose à l’entrée, conserve la prédiction et un IPD de 64 mm, écarte 120 images de chauffe puis chronomètre 1 000 images. Les écritures ont lieu après le rendu. Les interactions au clavier sont désactivées pendant la mesure, sauf Échap.
+
+Les résultats se trouvent dans `mesures/semaine4/<date-heure>-<phase>/`. Les fichiers `mono.csv` et `stereo.csv` donnent les durées par image. `essais.csv` contient les moyennes, minimums, maximums, FPS et échecs EndFrame. `parametres.json` identifie la machine, la configuration et le backend obtenu. `synthese.csv` compare les médianes des moyennes. Si la campagne échoue, ignorer les fichiers partiels.
+
+La durée CPU mesure le temps écoulé entre le début de préparation des consignes et la fin des appels de dessin, avant Present. Elle ne mesure pas directement le GPU. La durée totale va du début de la boucle à la fin de EndFrame XR pour chaque image rendue. Elle comprend les attentes et la synchronisation verticale. Les FPS valent 1 000 divisés par la moyenne totale en millisecondes.
+
 ## Faire un essai
+
+Pour reproduire le [parcours de vérification de la semaine 3](MESURES.md), revenir à l’entrée avec **0** et sélectionner le tee-shirt avec **1**. Regarder vers le mur du fond. Dans chaque vue, vérifier que les six lignes sont visibles et que le fond orange correspond au poste attendu. Les [décisions techniques](DECISIONS.md) expliquent le cadrage et le placement du son.
 
 La dernière ligne du panneau indique la prochaine action. Avec le tee-shirt en main, elle propose une touche de déplacement (6 à 9), puis la touche de validation (F1 à F4) une fois à portée. En cas de refus, un message sur fond rouge explique le problème pendant trois secondes, puis la consigne revient. Une nouvelle sélection ou un déplacement vers un poste peut l’effacer plus tôt.
 
